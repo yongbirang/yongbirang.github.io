@@ -658,16 +658,16 @@ body {
 .photo-card {
   background: var(--panel-soft);
   border: 1.5px solid var(--line);
-  border-radius: 6px;
-  padding: 6px 6px 8px;
-  text-align: left;
+  border-radius: 8px;
+  padding: 0;
   cursor: pointer;
   color: inherit;
   font: inherit;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  display: block;
+  width: 100%;
+  overflow: hidden;
   min-width: 0;
+  line-height: 0;
 }
 
 .photo-card:hover { border-color: var(--cy-orange); }
@@ -676,10 +676,8 @@ body {
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
-  border-radius: 4px;
   overflow: hidden;
   background: var(--panel-bg);
-  border: 1px solid var(--line);
 }
 
 .thumb-wrap img {
@@ -703,28 +701,34 @@ body {
   pointer-events: none;
 }
 
-.photo-date {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 11px;
-  color: var(--cy-green);
-  font-weight: 600;
-}
 
-.photo-note {
-  font-size: 12px;
+/* 사진 위트 코멘트 말풍선 */
+.photo-comment {
+  position: relative;
+  margin-top: 4px;
+  background: var(--cy-yellow-soft);
+  border: 1.5px solid var(--cy-orange);
+  border-radius: 12px;
+  padding: 11px 13px;
+  font-family: "Jua", "Pretendard", sans-serif;
+  font-size: 14.5px;
+  line-height: 1.5;
   color: var(--ink);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  word-break: keep-all;
+  box-shadow: 0 2px 0 rgba(240, 123, 50, 0.18);
 }
-
-.photo-name-fallback {
-  font-size: 11px;
-  color: var(--ink-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.photo-comment:empty { display: none; }
+.photo-comment::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 22px;
+  width: 12px;
+  height: 12px;
+  background: var(--cy-yellow-soft);
+  border-left: 1.5px solid var(--cy-orange);
+  border-top: 1.5px solid var(--cy-orange);
+  transform: rotate(45deg);
 }
 
 /* Guestbook & Forms */
@@ -1061,14 +1065,14 @@ textarea.input {
       <button class="modal-nav next" id="modalNextBtn" type="button" aria-label="다음 사진">›</button>
     </div>
     <div class="modal-counter" id="modalCounter">1 / 1</div>
-    <div id="modalFilename" class="photo-date"></div>
+    <div class="photo-comment" id="modalComment" role="status" aria-live="polite"></div>
     <div>
       <label class="field-label" for="modalDate">촬영 날짜</label>
       <input class="input" id="modalDate" type="date">
     </div>
     <div>
       <label class="field-label" for="modalNote">추억 메모</label>
-      <textarea class="input" id="modalNote" placeholder="요 날의 예쁜 기분이나 이야기를 끄적여 보세요 ✏️"></textarea>
+      <textarea class="input" id="modalNote" placeholder="위 코멘트를 직접 고쳐 써도 돼요 ✏️"></textarea>
     </div>
     <div class="modal-actions">
       <a class="btn" id="modalOriginLink" href="#" target="_blank" rel="noopener">원본 크게 보기</a>
@@ -1086,6 +1090,211 @@ textarea.input {
 const GAS_URL = "https://script.google.com/macros/s/AKfycbzkzuAVAftdbkLH5M5XP1hqF9wZuoF2oW5CULVg8al-TUA1nH8gUR2WL-aGVMGrFQpfQw/exec"; // 배포한 Google Apps Script 웹앱 URL을 여기(따옴표 안)에 넣으면 이름투표·방명록이 실시간 공유 저장소에 저장돼요.
 const STATIC_NOTICE = "실시간 공유 저장소 연결 전이에요! 연결 완료 후 누구나 남길 수 있어요";
 const CACHE_KEY = "yongbirang_cache_v1";
+
+// ── 사진별 위트 코멘트 (사진 ID → 한 줄 코멘트 · 新 사진은 챕터별 폴백) ─────────────
+const PHOTO_COMMENTS = {
+  "1d8Fv6TaM8C5ducrmAHbljwDe5aYNNFhi": "하얗게 날아간 조명마저 웃음에 졌다… 웨딩 스냅의 시작은 이 설렘 ✨",
+  "1_oUZAuaXKgHiQsc0ksFW__7HnWlFDUTn": "식전영상 틀기 전 심장 바운스 💓 본식 시작 전부터 설렘 가득",
+  "1JiTcgc__ngI07Of-eeACMzNwR9fX-d4c": "입을 가려도 못 숨기는 웃음, 신부 얼굴에 봄이 활짝 폈다 🌸",
+  "18f5Q2j6XVX9QbI65F0u7y8VgdfJz3u28": "꽃가루가 부러워할 만큼 둘이 더 반짝인 스튜디오 한 컷 ✨",
+  "1OcWIRJoQnsDdCHM8tCKMV6eyypkyeUqw": "빨간 모자 신부와 흰 셔츠 신랑, 어느 영화 한 장면 같은 골목 🌿",
+  "1MAIGfVOBerd2zZ4IYQrxXE2gaKqvY337": "볼이 붙을 만큼 가까이, 꽃다발보다 예쁜 웃음이 먼저 폈다 💐",
+  "1zj9lWvdW4xMkn8vz9B7STrxWqbzfjl24": "창가 빛 받은 베이지 수트 신랑, 여기서 화보 한 장 건졌다 📸",
+  "1BjgVw8R_PujUxtCYFjJzcaN0Q6WcKg3Q": "난간에 기대 서로만 보는 눈빛… 시선 교정 완벽하게 성공 👀",
+  "1BVV2hY-68M6NpWgLzt92tb5ct0pCwDW0": "활짝 웃는 두 사람 덕에 배경까지 맑아 보인다 ☀️",
+  "1drJZWdhnl4CxJgbxYGIizOY7M1JnqWrj": "‘Mono mansion’ 간판 아래, 남의 집 앞에서 비밀 데이트하는 기분 🔑",
+  "1mSG_-mXGiRaA9Yl7km1w3LMS1JdGVNab": "빨간 모자에 주황 운동화, 신부의 귀여움 포인트 추가 🧢👟",
+  "1p9MiE56OxuVHg4GvEn2HtP8w77n937Z1": "멀리서 봐도 티 나는 두 사람, 작게 찍혀도 설렘은 크다 🔭",
+  "1qi6pdjVxB6jwui2NyXvPQ_yX_3Yt2S-x": "문 하나에 두 컷, 표정은 달라도 설렘은 똑같은 화보 🌟",
+  "1xpGdA13nTgT48d1dZhjBVsWs_LntUqfL": "회색 수트와 흰 드레스 버전, 조용한 거실에서도 괜히 설렌다 🛋️🤍",
+  "1im0XGMXW9GkK_bR4Nhk5LG91w7AlwxEQ": "담벼락 길 따라 손 꼭 잡고 걷기, 이 길이 오늘의 메인 코스 🌿",
+  "1mUKZr71_DnPDa6cu7cRQAVpxp5ysI5vI": "신랑 볼따구미에 시선 고정, 뒤에서 안은 신부는 꽃까지 들었다 😊",
+  "1dj1gbm70G2bFmCMyf8s4AYf_R4WssO4x": "빨간 모자 신부가 올려다보니 잎사귀 그림자까지 다정하다 🍃",
+  "1H0t5jD1wcdrUOk5QqdF7-Z0wvwyCe5rh": "베일에 살짝 비친 이마 뽀뽀, 투명하게 예뻤던 순간 🤍",
+  "1A933CjjHh9B_YvRm6HoRNHYIjbCMOyzr": "난간 위 세 컷 모음, 멀리서 봐도 붙어 있는 게 보인다 🛤️",
+  "1WT2TuRxXkWa4EUhhqaaRa7rL7_d8X3Z0": "담쟁이 벽 앞에선 두 사람, 꽃다발 꼭 쥔 것까지 완벽한 구도 🕊️",
+  "18ZqhIiguhSSwX3WOkma0N7jgkfO7pOwN": "마주 보기만 해도 웃음이 나는 두 사람, 소파 배치는 프로님 솜씨 🛋️",
+  "1nKszZpi3sEnVL2rCK5TpYtVy6_OWWjBd": "문 앞에서 찍은 네 컷 모음, 표정 변화 관람 📸",
+  "17q1LxK3zv3kgjcSBKoP-8kvYg9aSsqb4": "볼에 꾹 뽀뽀하자 눈 감고 웃는 신랑, 풍선까지 하얗게 물들었네 🎈",
+  "1_1ZVie8XS4jzU9IYclesOAvXBLDJN4af": "반바지 드레스에 니삭스, 신부의 발랄함이 액자를 뚫고 나온다 🧦",
+  "1O5WlygYUEBUabxhW0blCTebuNNHX2FD9": "‘LOVE’ 풍선 들고 기댄 어깨, 글자보다 표정이 더 사랑스럽다 💕",
+  "13Bc9qBiS0prcGnL1fpSwBVQz_VTFJOrJ": "즉석 폴라로이드 한 장, 필름값보다 추억이 더 남았다 📷",
+  "1gMkgyjdBNGXm7bj_uiRkaF3KT4La1JQ-": "네 컷 포토부스 감성, 어두운 배경에서 얼굴이 더 반짝인다 ✨",
+  "1uN8GKgBp8bZkXbevoLFHMG7RxiLwvfiz": "폴라로이드 네 장이 만든 미니 전시회, 액자에 걸어 두고 싶다 🖼️",
+  "15PIFn_ssIRRvrNFmrSpa2aBfx6Wl2uci": "베이지 수트와 꽃 드레스 버전 2, 같은 옷 다른 표정으로 한 장 더 💛",
+  "1cbTvpeCFjTPAse6r7TZWFimMzvOddmNO": "하얀 타일 벽이 다 담지 못한 작은 두 사람, 스케일이 예술 🏙️",
+  "16VfWeIvEFiTLtWG2QViw-BprI3CZZ5CY": "베일 여미는 손길까지 예쁜 순간, 준비 과정도 다 화보 🌸",
+  "1duGjGykTZRGd5OMsGdbt9TyPCCtewQtV": "계단에 나란히 앉아 마주 보기, 주황 운동화가 오늘의 주인공 🧡",
+  "1mwbrsfmuaJtMGz6LbqOZ32vheuFlOWLz": "이모티콘으로 태어난 우리 부부 버전, 메신저에도 결혼 신고 완료 💌",
+  "108uaUY_w0uPAdHvIf9WKoQMD_CZWQCGJ": "팔을 활짝 벌린 순간, 꽃가루가 눈보다 먼저 반짝였다 ✨",
+  "1bLZ67uqkSfOKqH55K2tVHdB0nLL5n5EN": "난간 너머로 살짝 키스, 남의 눈엔 그냥 영화 포스터 🎬",
+  "1eh64K0GjLgnAR37psmAObB1MewNkheqh": "난간 앞에서 다리 번쩍, 신부의 발차기까지 화보로 저장 📸",
+  "1PTvxlAKJ4aIBj6o5bncAHD2T83TVxKoN": "하얀 벽 따라 걷는 옆모습, 발걸음까지 같은 방향 🚶‍♂️🚶‍♀️",
+  "1zHcEiKZi7bXntR4ij0Rhez1SH1l172j_": "커다란 벽 그림자 아래 두 사람, 그림처럼 딱 한 컷 🖼️",
+  "10ieBAd4HKvEocEWphbn667jRoqfxh3wk": "흰 장갑 끼고 볼하트까지, 오늘의 분위기 메이커는 신랑 신부 둘 다 🧤",
+  "1SsP4oVun8bWR29IvjyHyv_ByxhvvW34j": "꽃으로 꽉 채운 아치 아래 두 사람, 멀리서도 사랑이 보인다 💒",
+  "1U4Ukx7umRwncQ3RjUfCzG3m1oppOLeLA": "높은 천장 아래 첫 약속, 객석까지 숨죽인 순간 ✨",
+  "1RQ27zWXPzi4aJmTaf_vGtB20xiZcwp2D": "꽃길 따라 나란히 걷는 입장, 한 걸음씩 평생이 가까워졌다 👰🤵",
+  "1iVQkQwSiXEeJcPnn2YxNKctgBux-vTuf": "하객분들 박수 속 꽃길 행진, 다들 ‘와’ 했을 그 순간 👏💐",
+  "1MEbGHw38oX_eAQTA4zzRfgb-AZVa4zsw": "꽃 아치를 배경으로 꿀 떨어지는 두 얼굴, 이게 신혼 미소 🍯",
+  "16cFTI7ZVyQ_yM7tMy3FcCZSyMlfoWeg0": "신부가 톡 기댄 어깨, 이제 평생 기댈 자리 정해진 날 💛",
+  "1pp1KnCnCsDk3QczEoqqg-VrfFxYup2jC": "두 팔 번쩍 만세, 축하 소리가 사진 밖까지 들리는 듯 🙌",
+  "1DaxfRmy4N9zbFaMGGbeL6skfY0mOiRGU": "하객들 앞에 당당히 선 신랑, 오늘 제일 멋진 사람 등극 🤵",
+  "1LGTiaN6FJpCYM_8lgvHUBolqfz4J6DVf": "긴 aisle 끝 꽃아치 아래 두 사람, 결혼식의 하이라이트 한 컷 💒",
+  "1SS0usYo2ukiDAAemTLFmovWBBEP3ELOh": "보라색 자카란다 꽃나무 아래 신부, 시드니 봄이 먼저 반겨줬다 💜",
+  "1F49GCT5uLUIB_h3LHhQis7Rhijes3_5m": "공항 첫 끼니부터 엄지척, 여행 시작은 배부터 든든하게 🍱",
+  "1fBGWP-n06wJMFBQ7fUHwX2OjgJJMiU5q": "공항에서 벌써 들뜬 두 얼굴, 브이 한 번에 출국 준비 완료 ✌️",
+  "1U8aJZuHgYA6HZCBkzXErBfVFL9RJG-PT": "비행기 좌석에 나란히 앉아 브이, 시드니까지 몇 시간이더라 🛫",
+  "1Bwwd5nYtvZCfDEe3fieN3fZCmZmEZlF4": "구름 위 노을에 비행기 날개, 창밖 구경하는 재미 하나 추가 🌅",
+  "1dNzlTQ3QawiDYhU5jwmzKC1hmqOM-uVu": "분홍빛 SYD 간판 앞에서, 드디어 시드니 도착 신고 🇦🇺",
+  "1HI9JZHuPqBIgAqid_Bdl0qMmc8X4tgES": "공항 복도 거울에 비친 두 사람, 설레는 표정까지 똑같다 🪞",
+  "1U-GnYLicwkjL7ilidJidIdh5lPakMiPi": "수트에 흰 드레스로 또 한 번 화보, 신혼여행지에서도 신혼부부 인증 💍",
+  "1zJQEDeclhJ9xGdJUcXGWv0M3QO_WjHW0": "유리문에 비친 실루엣인데도 화보, 바다까지 같이 찍혔다 🌊",
+  "12fvclgwTM2TN7czDMGhlNOpdPwlLPKGb": "뒷모습만 찍어도 수트 핏이 산다, 이 컷은 신부가 몰래? 🕵️",
+  "1376gD9scomVrzjlCajE2MiznQF70Nowh": "벽에 그려진 하트 LOVE 앞에서, 마음까지 같이 찍혔다 💚",
+  "1cPIZn_-jPjoe-OqS24xF-Y_rf0JxA4y9": "해산물 접시 가득, 빨간 버스 지나가는 시드니 거리에서 점심 🍟🚌",
+  "1wkaMfrdK7mr1dCKmAdHXwzMqGxyuarpY": "바다 보며 한 입 베어 문 요거트와 커피, 아침부터 여유 만렙 ☕",
+  "1YwiY6vp-5cp8T2QhYf5v1YVCheXBkSms": "엘리베이터 거울 앞 셀카, 회색 후디 세트 입고 완전 커플룩 🩶",
+  "1-UqidkUE0hCCKODEsIY38WVXev9xcbnx": "노란 꽃밭 앞에서 한 장, 뒤로 탑과 성당까지 들어왔다 🏰",
+  "1ywX7hA6zadu1fM3Nn1PH_vR8AJ9mA3Rd": "시드니 오페라하우스 첫 대면, 하늘이 흐려도 돛은 빛난다 ⛵",
+  "1OC1GFRfkagdiRaYd36WkHWcDfrFOzzSJ": "하버브리지 보며 인증샷, 테이블엔 맥주 두 잔 첫 건배 🍺",
+  "1fazVS44yJxs6znQXkrQXMM943TEngTw4": "피자에 샐러드, 배경엔 하버브리지… 시드니 점심은 뷰가 반 📸",
+  "1V40kl_hGRvkYPZlgTMqRjWUrUfk1d2OM": "흰 셔츠 신랑이 케이크 앞에서 손 흔들기, 생일 축하 노래 나올 듯 🎂",
+  "12zMGgSmgpiwiIOB7m95_r00sy4LrhBgV": "동물원 첫 셀카, 코앞에 캥거루가 있는데 표정은 둘 다 평온 😆",
+  "1W1tW3AlXhm9uBVJd_Xn5Su0eF2q0pixu": "쿼카를 품에 안고 브이, 세상에서 제일 귀여운 녀석과 투샷 🐹",
+  "1eZKSkUpYqPxHScHfgBhQShaJSiChJoML": "쿼카 두 마리 끼고 셀카, 어느 쪽이 더 귀여운지 고민 중 🥰",
+  "1Jwpb61Mcrg6XzFdu0M_aCSRwg_JsY7Bk": "손바닥에 나뭇잎 얹어 쿼카에게 먹이, 마음까지 뭉클했다 🍃",
+  "1sAmpshH50tjPf9eqmHyyEIu2V7k210AO": "쿼카 한 마리 꼭 안고 활짝, 이 미소는 쿼카가 준 거다 🐾",
+  "13b1vRquGJyM31PcErrYJESn86PZlCEJN": "신부는 삐죽, 쿼카는 냠냠, 신랑은 구경 중 🐹",
+  "1yB_2LkXDqWr34Gacu9CZpROQiPevERGU": "쿼카랑 얼굴 맞대고 브이, 눈 마주치니 웃음이 터졌다 😄",
+  "1iV2pDl4KyLvHsBOOndtxO6emIaYxyzh7": "쿼카 뒷모습까지 찍어줬다, 동그란 엉덩이 앵글 최고 🐹",
+  "1L-TpysEUI3RJJzNNadNNySQxEkEf5jY4": "동물 친구에게 간식 주느라 몸 낮춘 신랑, 다정함 인증 💧",
+  "1dPbrj32JGTQtPcGR7YyEe6aFq8rY631u": "캥거루 우리 앞에 모인 구경꾼들, 우리도 그중 하나 🦘",
+  "116K0rknvV6OulBmKqjKX66qy4OKpuM2n": "카메라 향해 당당히 선 아기 염소, 오늘의 모델은 나야 나 🐐",
+  "1xFhthJVRKTKPdw9GjJsRdTjMRdz8az-R": "손가락에 반짝이는 반지와 무드 차트, 지금 기분은 ‘완전 신남’ 💍",
+  "1YMtIaEuS3ggFAMllVlpThWpA6J_RYM2n": "쿼카가 나뭇잎 먹는 와중에 셀카, 위에서 신랑 턱까지 등장 😆",
+  "1iue7wjVKv3nuz-RvaOc5BhN8_8apcMBE": "하버브리지 뒤로 두고 셀카, 신부 브이에 신랑은 정면 응시 😎",
+  "1rRDTuKSMbSh3Yl47llZTYWuhtLHoPkXu": "공원 풀밭에 나란히 앉아 다정 미소, 모자 쓴 신부가 더 반짝인다 🧢",
+  "1Wy0NypZUKpv2PiWwWIoxB5QKIyJJamGE": "신랑 혼자 엄지척, 뒤로 하버브리지와 도시 전경을 다 담았다 🏙️",
+  "1QRyGqBA3dIjr_dGiIwgwcoxqzh54y_j2": "물 위에서 본 오페라하우스, 돛처럼 하얗게 떠 있다 ⛵",
+  "1o3TDFu-B4_Bq2rZT3YL7gLOSBF0lB7Nl": "해 질 녘 오페라하우스와 도시 불빛, 구름까지 분위기 있다 🌆",
+  "1hZQ2IV8rcbqNKUFlaqcN6r-ZoE2ZjFkg": "루나파크 얼굴 입구에서 입 벌린 두 사람, 표정이랑 똑같다 😮🎢",
+  "1OA-xetTvIp6aU9bVE_ABI4PxBxL0EIQN": "코알라 나무 위에서, 신랑이 손 내밀어 인사 중 🐨",
+  "1nfYlRKRTGZ2qEUQNVvtlzsRoncQlNSPA": "유칼립투스 나무 그늘 아래 산책, 강아지까지 나와 한 바퀴 🐕",
+  "1yj6eae5SyIJe2LnaXHC7gQ3reeCEaEKc": "신랑이 캥거루 간식 들고 살금살금, 평화로운 교감 중 🦘",
+  "1yBOu1yiYxFeQT6UpgS4kRHPdr9GyLOeD": "캥거루에게 간식 주느라 허리 숙인 신랑, 다정함이 만렙이다 🥕",
+  "1WmZLaY5bqBSYR8AUDYSUBpk6RuaWjyPZ": "바다 수영장 옆에 돌고래가? 놀라서 두 번 봤다 🐬",
+  "1btcR_GyMOovcf8Hh__THqst74hkAehiQ": "유리창에 비친 두 사람 실루엣, 바다 배경까지 겹쳐 영화 한 컷 🎞️",
+  "1hachXrHf-R4r8MEq9EG0SI7Tu7X066tW": "끝없이 펼쳐진 모래언덕에 초록 부시 하나, 미니멀 사진 완성 🏜️",
+  "1pNDsNBhAvd1DKjmKJyqymaSgrT4_AR9R": "모래언덕 위에서 날개짝, 둘이 동시에 점프 성공 🕊️",
+  "1WBWibJDI4V_6z0U1ZB8b1pCpWv0sXvNf": "모래 구릉에 나란히 서서 손가락질, 저 멀리 바다를 가리켰다 👉🌊",
+  "1mvEd3JTU84AbSWsZimN-Y1oIgQ9DU_vM": "모래 위에서 양팔 번쩍 브이, 신혼의 기세가 하늘까지 뻗었다 🙌",
+  "1r_7TSvgNWNty4jPBGHxuQCewgx3HoFF_": "모래 위에 그려진 하트 그림자, 손으로 만든 사랑의 모양새 💕",
+  "1vxJsj8tkgBXTZ4LGYhHUICSIqRbkzHDP": "유리창에 비친 하트 포즈, 파도까지 같이 담겼다 🌊💛",
+  "178T4KmrBgMaMVjbfniwZwj40q5_qx3go": "쿼카 안고 환하게 웃는 신부, 이날 제일 행복한 얼굴 🐹",
+  "1zv-XGzl6cActqUfpyaLCtb68g6VNbEmn": "스테이크에 와인 한 잔, 여행 중엔 체력 충전이 최우선 🥩🍷",
+  "1CD0QuJshevMZz6Un-pXs6jE1cmYfCGnh": "카페에서 빨간 후디 입고 셀카, 피곤한 티 안 내는 두 사람 ✌️",
+  "1GA3hl7GfwnLe86PfPtZHZYA1b5ekgsWN": "라떼와 아이스 커피 나란히, 후디 신부 브이는 덤 ☕",
+  "1y14d3GxWSGIm2vksxjzJKjiGaUM9Llq-": "블루마운틴 계곡 앞에서 셀카, 뒤로 초록 물결이 펼쳐졌다 ⛰️",
+  "1rilQTG54YCIb4lDwJey6LriDhwygK8Kj": "같은 포즈 한 장 더, 계곡 풍경이 아까워서 한 컷 추가 📸",
+  "14BFPlSx8YU-4RIquWPuOUuJx6gccqH9D": "전망대 난간에 기대어 브이, 하늘 구름까지 멋들어지다 ☁️",
+  "1pb2HJ59sghNsuYl1ZMfjLULrr6TwSKxM": "한 다리 살짝 들어 올린 발랄 포즈, 균형감각 만점 👯‍♀️",
+  "1WXiZq8tnlkB3rpKNPkLxRId2IUs1aiIo": "세 자매 바위 봉우리와 초록 숲, 눈이 시원해지는 풍경이다 🌿",
+  "1OxVJ4nrbayBQuU98WH1Wfi0xD7l5cNvf": "바위에 걸터앉아 노을 구경, 말 없이도 충만한 순간 🌅",
+  "1AWYPo4jWXm-tUq3RRR9CaMWIBansq2px": "같은 바위 위 다른 포즈, 신부의 핑크 후디가 노을과 찰떡 💗",
+  "1999H2Ojct1_hx9caIISfp9UZceJe6niA": "노을빛 계곡 앞에서 셀카, 두 얼굴도 따뜻하게 물들었다 😊",
+  "1zcSSfBcU5dRUZjz5ZoFGQyo_Xa8hod3Q": "노을 아래 작은 실루엣, 계곡이 통째로 배경이 되어줬다 🏞️",
+  "1hPZgMvc_Zk1bGm-k4SbCQmF5z2DrbnRy": "지는 해를 등진 신부, 바위 위에 앉아 한참을 머물렀다 🌇",
+  "1ARbVSURykmC7R3GTRghp-ltUYBWsLPna": "해가 산등성에 걸린 순간, 또 한 번 눌러 찍은 하이라이트 🌄",
+  "1jKJZld_8NvBlDQyWPriKNr_LQNHCdZT9": "밤거리 양파링에 맥주 한 잔, 시드니 밤도 우리 편 🍺",
+  "11sP9sMKgUQ1U-bNU78KVBQc-LP_yvPXm": "잔디밭에 모인 흰 거위 떼, 산책하다 발걸음 멈췄다 🪿",
+  "1Z5U6EwkhIYWYLenGl9WscUNDIW3JWFeT": "퀸빅토리아 빌딩 실내, 유리천장 아래 상점가가 끝없이 이어진다 🏛️",
+  "1cSRsivl4z0M0bQMoWSq1Mx4wPD5II5i7": "카페 창너머로 오페라하우스, 커피가 더 맛있어진 마법의 뷰 ☕",
+  "1OUM4vu__E-TbUqABm3XGc4kVuxCSVcF2": "배 갑판에서 오페라하우스 배경, 신부 포즈 열정 만점 ⛴️",
+  "1brFMdlUfsDWEWYFZCFyvK83xv1pwvGNA": "물 위에서 신랑 손 흔들기, 바람에 머리까지 시원하다 🌬️",
+  "1LQjdXIMXxuLiRd5tcyjmACtY9_xqtUMy": "비행기에서 돌아가는 길, 신부 윙크에 피로가 싹 풀렸다 😉",
+  "1LNpHJIDYxtjhyT6OH4yF68ltcwLGpona": "거위랑 오리들 사이에 나란히 앉은 두 사람, 평화 지수 최고 🦢",
+  "1sUMB1c3Gv2PzJLMJKYNpaydqgUBWGyH2": "편집본 같은 공원 한 컷, 거위까지 다 같이 기념사진 🪿💛",
+  "10OHI9tOXIOVsIY95Dxjvw0U_9VlE-PFC": "초음파 폴더에 어느새 스민 아기 얼굴, 자는 모습까지 짜랑이 예고편 🤍",
+  "1WfDb_jMZPkByZbrgcNKGQ9AQXmgQcA_K": "드디어 보인 짜랑이 콧날, 영상으로 저장해 두고 몇 번이고 재생 🤍",
+  "1ThvWfjIvNeESa262JZsqYYamIvXoI9Q0": "꿈나라 가기 직전 얼굴 클로즈업, 엄마 아빠 심장에 바로 저장됐다 🍼",
+  "1ykzt43uSovjIHdJtOVzai46arRH1msDV": "거실이 곧 스튜디오, 흰 셔츠 신랑의 손 흔들기로 촬영 시작 👋",
+  "1JtzoQGjxrWtJmu0PyeXZrvt2dRyhezwB": "창밖 도시 전경을 등지고 배를 감싼 신부, 만삭의 빛이 제일 예쁘다 🤰",
+  "1x4-yFybEgpRWnLSsCM92JAn-xkaPCfIR": "머스타드 소파에 나란히, 신랑 손엔 초음파 사진, 신부 품엔 토끼 인형 🐰",
+  "1GRZhMYg6QGw8U70ClwjKUsDiLNEIjuxB": "침대에 누운 신부를 신랑이 카메라로 찰칵, 사진가로 변신 완료 📸",
+  "1IigF43MnzvmdZQ9jKthHOLQu8Rb-FNPV": "동그란 거울에 비친 두 사람, 노란 꽃 장식까지 함께 담겼다 🌼",
+  "1sjG2wHMY3fOWq4zrMCAXHokIDppnoZZQ": "주황빛 위에 놓인 토끼 인형과 폴라로이드들, 우리 집 미니 전시회 🧸",
+  "1LutW_XaQ9U5DoVjlFGLu0OTW47Z2MXxi": "데이지 꽃다발과 토끼 인형 사이로 드러난 만삭 배, 완벽한 구도 🤍",
+  "1AqPjhaNpE5SJzoZz_JyA51D19Y0B4-9R": "거울 앞에서 신랑이 배 꼭 안고 인사, 배 속 짜랑이한테 하는 인사 👋",
+  "1wuQM4_9Dc6o6r7Zek7WnAhF_Bv0nXjv7": "휴대폰 든 신부도 웃고, 배 안은 신랑도 웃고, 셋이서 셀카 📱",
+  "1MRBzfwnXlrkVzWQakTtUMOQqvcHWZ3aQ": "초음파 사진 줄 맞춰 들고 신부는 토끼 번쩍, 침대 위가 아기용품 전시장 🩵",
+  "1jBRsJLaDuZQjwvqpLjtxNaiWvOGitc_q": "침대에서 신랑이 배에 얼굴 대고 귓속말, 짜랑아 잘 듣고 있니 🤫",
+  "1a400YP4Lgq50cz6o3VjrYgOX5xR-lByi": "타원 거울에 두 컷 나란히, 노란 꽃과 함께 담긴 우리 집 만삭 화보 🌼",
+  "1Sjn3Nh8ME1PWuziY0wC89idlCPP7dn2d": "문 앞 정면샷에 창가 옆모습까지, 만삭 신부의 두 가지 버전 🤍",
+  "1XHF8tLXiG2JZ9gJlUe0ZX3KR59_83mHy": "네 컷 내내 볼 부비고 웃기, 짜랑이 닮은 얼굴 미리 비교 중 😆",
+  "1pHmDfWgFIs_Gd0Sh31E0NjzCx3d-7OSv": "같은 구도의 다른 컷, 배에 얼굴 대고 웃는 신랑 얼굴이 다정하다 🤍",
+};
+const CHAPTER_FALLBACKS = {
+  "1Ex_rtvbBLCSvLnxysQ_4iJRJlYXcnMdg": [
+    "웨딩 스냅의 설렘이 액자 밖으로 흘러넘친다 ✨",
+    "이 날을 위해 다이어트했던 기억… 맞죠? 😉",
+    "꽃다발보다 더 환한 미소, 또 한 장 소장각 💐",
+    "신부도 신랑도 오늘 하루가 제일 빛난다 🌟",
+    "준비하는 손길까지 예쁜 웨딩 스냅 한 컷 📸",
+  ],
+  "1TcO2toT-ePMnzCKoajjTQMtp-sTvUVJz": [
+    "2025년 10월 18일, 우리가 부부가 된 날 💍",
+    "하객분들도 부러워한 베스트 컷! 🥂",
+    "이 순간 두 분 눈에서 꿀 떨어지는 중 🍯",
+    "꽃길 위에서 약속한 평생, 오늘도 설렌다 💒",
+    "박수 소리까지 앨범에 담고 싶은 순간 👏",
+  ],
+  "1nV_5kOKBCy9hsSAgeMmSmG1q4SA83kPs": [
+    "시드니 바람도 용비네 편 🌿",
+    "신혼여행은 역시 맛있는 거 + 인생샷 🍽️📸",
+    "둘만의 첫 여행, 어디를 가도 화보가 된다 ✈️",
+    "바람도 햇살도 전부 우리를 위한 배경 🌊",
+    "이 순간을 오래오래 기억하기로 해 💛",
+  ],
+  "15BR2pVKSor7nFOzH9XVTaz87G9Hx6YD1": [
+    "짜랑이의 첫 인사, 화면 속에서 손 흔드는 중 👋",
+    "심장소리가 들릴 듯 조용히 바라본 순간 🤍",
+    "짜랑아, 오늘도 엄마 아빠 얼굴 찍고 간다 🍼",
+  ],
+  "1DbF8M7WfIUh0eEwlUQMC2Rw6bT6kKJ_r": [
+    "짜랑이와 함께한 첫 가족 여행, 벌써 설렌다 🌴",
+    "배 속 짜랑이까지 함께 걷는 길 🌿",
+    "셋이서 떠난 여행, 추억이 두 배로 커진다 ✈️",
+  ],
+  "1NwXchyhcjqP3ZLblSGVuSXHp2YvOWvOZ": [
+    "짜랑이 만날 날을 세며 찍은 만삭 화보 🤰",
+    "배 속에 짜랑이, 옆엔 신랑, 완벽한 세상 🧡",
+    "열 달을 기다린 설렘이 사진 가득 담겼다 🤍",
+    "머스타드 소파도 토끼 인형도 다 우리 가족 🐰",
+  ],
+};
+const DEFAULT_FALLBACKS = [
+  "우리 가족의 소중한 한 컷 💛",
+  "시간이 지나도 다시 보고 싶은 순간 ✨",
+  "이날의 기분을 사진에 꾹 담았다 📸",
+];
+
+function commentHash(str) {
+  let h = 0;
+  const s = String(str || "");
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0;
+  return Math.abs(h);
+}
+
+function getPhotoComment(photo) {
+  if (!photo) return "";
+  const note = (photo.note || "").trim();
+  if (note) return note;
+  const exact = PHOTO_COMMENTS[photo.id];
+  if (exact) return exact;
+  const pool = CHAPTER_FALLBACKS[photo.chapter_id] || DEFAULT_FALLBACKS;
+  return pool[commentHash(photo.id) % pool.length];
+}
 
 const DEFAULT_NAME_CANDIDATES = [
   {
@@ -1303,13 +1512,9 @@ function renderAlbum(chapters, photos) {
         const isVideo = (p.mime_type || "").indexOf("video/") === 0;
         card.innerHTML = `
           <div class="thumb-wrap">
-            <img src="${escapeHtml(p.thumb_url || p.large_url || "")}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async">
+            <img src="${escapeHtml(p.thumb_url || p.large_url || "")}" alt="가족 앨범 사진" loading="lazy" decoding="async">
             ${isVideo ? `<span class="video-badge">▶ 영상</span>` : ""}
           </div>
-          <div class="photo-date">${escapeHtml(p.taken_date || "")}</div>
-          ${p.note
-            ? `<div class="photo-note">${escapeHtml(p.note)}</div>`
-            : `<div class="photo-name-fallback">${escapeHtml(p.name)}</div>`}
         `;
         grid.appendChild(card);
       });
@@ -1720,10 +1925,11 @@ function renderModalPhoto() {
   const isVideo = (photo.mime_type || "").indexOf("video/") === 0;
   const img = document.getElementById("modalImg");
   img.src = photo.large_url || photo.thumb_url || "";
-  img.alt = photo.name || "";
-  document.getElementById("modalFilename").textContent = `${isVideo ? "🎬 " : ""}${photo.name} · ${formatBytes(photo.size_bytes)}`;
+  const comment = getPhotoComment(photo);
+  img.alt = comment || "가족 앨범 사진";
+  document.getElementById("modalComment").textContent = `💬 "${comment}"`;
   document.getElementById("modalDate").value = photo.taken_date || "";
-  document.getElementById("modalNote").value = photo.note || "";
+  document.getElementById("modalNote").value = photo.note || comment;
   const originLink = document.getElementById("modalOriginLink");
   const link = photo.web_view_link || photo.thumb_url;
   if (link) {
@@ -1756,9 +1962,10 @@ function openMiniroomModal() {
   modalPhotos = [];
   modalIndex = -1;
   document.getElementById("modalImg").src = "family-illust.png";
-  document.getElementById("modalFilename").textContent = "짜랑이 기다리는 중 · 수용 ♥ 은비 & 짜랑이 미니룸";
+  const mrComment = "주황버섯 거실에서 짜랑이를 기다리는 우리 가족";
+  document.getElementById("modalComment").textContent = `💬 "${mrComment}"`;
   document.getElementById("modalDate").value = "2026-12-20";
-  document.getElementById("modalNote").value = "주황버섯 거실에서 짜랑이를 기다리는 우리 가족";
+  document.getElementById("modalNote").value = mrComment;
   document.getElementById("modalOriginLink").style.display = "none";
   document.getElementById("modalSaveBtn").style.display = "none";
   document.getElementById("modalCounter").textContent = "";
