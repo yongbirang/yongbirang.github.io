@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>우리 가족 타임라인 앨범</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/quiple/galmuri/dist/galmuri.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<meta name="description" content="🍄 용비짜랑이네 놀러오신 걸 환영합니다 🧡 우리 가족 타임라인 사진첩 · 짜랑이 이름 투표 · 방명록">
+<meta property="og:title" content="🍄 용비짜랑이네 놀러오신 걸 환영합니다 🧡">
+<meta property="og:description" content="수비랑룸 · 우리 가족 타임라인 사진첩 · 짜랑이 이름 투표 · 방명록">
+<meta property="og:image" content="family-illust.png">
+<meta property="og:type" content="website">
+<style>
+/*
+  Authentic Cyworld Minihompy UI x Mobile-Invitation Readability:
+  - Warm buttercream dotted desktop + brown/orange/green/yellow palette
+  - Classic Cyworld outer skin + dashed inner frame + attached folder tabs (홈, 이름투표, 사진첩, 방명록)
+  - On desktop (>= 860px), folder tabs stick out cleanly on the right edge like Cyworld!
+  - On mobile, folder tabs sit cleanly across the top edge.
+  - Inside '홈': 2-col D-Day mini-profile + Pixel Miniroom -> Name Voting -> Collapsible Photo Album -> Guestbook
+*/
+:root {
+  --desk-bg: #F6EDE0;
+  --desk-dot: #FFFFFF;
+  --skin-bg: #FFFBF4;
+  --skin-border: #6E4F3A;
+  --panel-bg: #FFFFFF;
+  --panel-soft: #FCF7EE;
+  --ink: #3D2B1F;
+  --ink-muted: #8C705B;
+  --cy-orange: #F07B32;
+  --cy-green: #568259;
+  --cy-green-soft: #ECF4EC;
+  --cy-yellow-soft: #FFF2BE;
+  --tab-bg: #F07B32;
+  --tab-text: #FFFFFF;
+  --line: #E7D8C5;
+  --dashed: #C9B199;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --desk-bg: #1E1815;
+    --desk-dot: #2E2520;
+    --skin-bg: #27201C;
+    --skin-border: #9E7B63;
+    --panel-bg: #312823;
+    --panel-soft: #3A302A;
+    --ink: #FAF2E8;
+    --ink-muted: #C7B2A1;
+    --cy-orange: #F58F4E;
+    --cy-green: #83B586;
+    --cy-green-soft: #2A3B2B;
+    --cy-yellow-soft: #4A3E1E;
+    --tab-bg: #D97230;
+    --tab-text: #FFFFFF;
+    --line: #4F4036;
+    --dashed: #856B57;
+  }
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  scroll-behavior: smooth;
+  background-color: var(--desk-bg);
+  background-image:
+    radial-gradient(var(--desk-dot) 2.5px, transparent 2.5px),
+    radial-gradient(var(--desk-dot) 2.5px, transparent 2.5px);
+  background-size: 20px 20px;
+  background-position: 0 0, 10px 10px;
+  color: var(--ink);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.5;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  padding: 10px 6px calc(36px + env(safe-area-inset-bottom));
+}
+
+.cy-stage {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+}
+
+/* Cyworld Folder Tabs — always attached on the right edge like authentic Cyworld */
+.cy-side-tabs {
+  display: flex;
+  flex-direction: column;
+  order: 2;
+  padding: 26px 0 0;
+  gap: 5px;
+  margin-left: -2px;
+  flex: 0 0 48px;
+  width: 48px;
+}
+
+.cy-tab {
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 3px;
+  border-radius: 0 8px 8px 0;
+  border: 2px solid var(--skin-border);
+  border-left: none;
+  background: var(--tab-bg);
+  color: var(--tab-text);
+  font-family: "Galmuri11", "Pretendard", sans-serif;
+  font-size: 11px;
+  line-height: 1.25;
+  font-weight: 700;
+  text-align: center;
+  word-break: keep-all;
+  cursor: pointer;
+  opacity: 0.88;
+}
+
+.cy-tab.active {
+  background: var(--skin-bg);
+  color: var(--cy-orange);
+  opacity: 1;
+  position: relative;
+  left: -2px;
+  padding-left: 5px;
+  z-index: 3;
+}
+
+@media (min-width: 720px) {
+  body {
+    padding: 14px 12px calc(36px + env(safe-area-inset-bottom));
+  }
+  .cy-side-tabs {
+    flex: 0 0 96px;
+    width: 96px;
+    padding: 36px 0 0;
+    gap: 6px;
+  }
+  .cy-tab {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 12.5px;
+  }
+  .cy-tab.active {
+    padding-left: 14px;
+  }
+}
+
+/* Main Cyworld Skin */
+.cy-skin {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: var(--skin-bg);
+  border: 2px solid var(--skin-border);
+  border-radius: 14px;
+  padding: 10px;
+  box-shadow: 0 6px 0 rgba(90, 62, 43, 0.14);
+  position: relative;
+  z-index: 2;
+}
+
+.cy-dashed-frame {
+  border: 1.5px dashed var(--dashed);
+  border-radius: 10px;
+  padding: 13px 12px;
+  background: var(--skin-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Top Bar */
+.cy-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px dashed var(--dashed);
+}
+
+.cy-counter {
+  font-family: "Galmuri11", "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--ink-muted);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.cy-counter b { color: var(--cy-orange); }
+
+.cy-title-wrap {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.cy-hompy-title {
+  margin: 0;
+  font-family: "Galmuri11", "Jua", sans-serif;
+  font-size: 18px;
+  color: var(--cy-green);
+  letter-spacing: -0.02em;
+}
+
+.cy-url {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cy-top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 35px;
+  padding: 6px 11px;
+  border-radius: 7px;
+  border: 1.5px solid var(--skin-border);
+  background: var(--panel-bg);
+  color: var(--ink);
+  font-family: "Galmuri11", "Pretendard", sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:active { transform: translateY(1px); }
+
+.btn-orange {
+  background: var(--cy-orange);
+  border-color: #C7540E;
+  color: #FFFFFF;
+}
+
+.btn-green {
+  background: var(--cy-green);
+  border-color: #3A603D;
+  color: #FFFFFF;
+}
+
+/* Home Top 2-Col: D-Day Mini-Profile + Pixel Miniroom */
+.cy-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+@media (min-width: 700px) {
+  .cy-hero-grid {
+    grid-template-columns: 245px minmax(0, 1fr);
+    align-items: stretch;
+  }
+}
+
+.cy-profile-card {
+  background: var(--panel-bg);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cy-profile-head {
+  font-family: "Galmuri11", "Pretendard", sans-serif;
+  font-size: 12px;
+  color: var(--cy-green);
+  font-weight: 700;
+  border-bottom: 1px dotted var(--line);
+  padding-bottom: 6px;
+}
+
+.dday-stack {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 700px) {
+  .dday-stack {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dday-box {
+  background: var(--panel-soft);
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  text-align: center;
+}
+
+.dday-box.highlight {
+  background: var(--cy-yellow-soft);
+  border-color: var(--cy-orange);
+}
+
+.dday-label {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.dday-num {
+  font-family: "Galmuri11", "Jua", sans-serif;
+  font-size: 21px;
+  color: var(--cy-orange);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.dday-date {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  color: var(--ink-muted);
+}
+
+.cy-bio {
+  font-size: 12px;
+  color: var(--ink-muted);
+  border-top: 1px dotted var(--line);
+  padding-top: 8px;
+  line-height: 1.5;
+}
+
+/* Miniroom */
+.miniroom-box {
+  background: var(--panel-bg);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.miniroom-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 11px;
+  background: var(--cy-yellow-soft);
+  border-bottom: 1px solid var(--line);
+  font-family: "Galmuri11", "Pretendard", sans-serif;
+  font-size: 12px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.miniroom-stage {
+  flex: 1 1 auto;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.miniroom-stage img {
+  width: 100%;
+  height: auto;
+  max-height: 310px;
+  object-fit: contain;
+  display: block;
+}
+
+.miniroom-foot {
+  padding: 6px 11px;
+  background: var(--panel-soft);
+  border-top: 1px dashed var(--line);
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.miniroom-foot b { color: var(--cy-orange); }
+
+/* Section Card */
+.inv-card {
+  background: var(--panel-bg);
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 13px;
+}
+
+.inv-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+  border-bottom: 1.5px dashed var(--line);
+}
+
+.inv-title {
+  margin: 0;
+  font-family: "Galmuri11", "Jua", sans-serif;
+  font-size: 16px;
+  color: var(--cy-green);
+}
+
+.inv-sub {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+/* Name Voting */
+.vote-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+@media (min-width: 560px) {
+  .vote-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.vote-card {
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel-soft);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vote-card.voted {
+  border-color: var(--cy-orange);
+  background: var(--cy-yellow-soft);
+}
+
+.vote-info {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.vote-name {
+  font-family: "Galmuri11", "Jua", sans-serif;
+  font-size: 16px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.vote-meaning {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+  word-break: break-word;
+}
+
+.vote-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.vote-btn {
+  min-height: 35px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1.5px solid var(--cy-orange);
+  background: var(--panel-bg);
+  color: var(--cy-orange);
+  font-family: "Galmuri11", "Pretendard", sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vote-card.voted .vote-btn {
+  background: var(--cy-orange);
+  color: #FFFFFF;
+}
+
+/* Photo Album Jump Bar + Toggles */
+.album-jump-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.album-jump-btn {
+  min-height: 33px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--panel-soft);
+  color: var(--ink);
+  font-family: "Galmuri11", "Pretendard", sans-serif;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.album-jump-btn.active {
+  background: var(--cy-green);
+  border-color: var(--cy-green);
+  color: #FFFFFF;
+}
+
+.chapter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.chapter-accordion {
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--panel-soft);
+}
+
+.chapter-toggle {
+  width: 100%;
+  background: var(--panel-soft);
+  border: none;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+}
+
+.chapter-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.chapter-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background: var(--cy-green-soft);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex: 0 0 auto;
+}
+
+.chapter-name {
+  margin: 0;
+  font-family: "Galmuri11", "Jua", sans-serif;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+.chapter-desc {
+  margin: 1px 0 0;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.chapter-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.count-pill {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--panel-bg);
+  border: 1px solid var(--line);
+  color: var(--cy-green);
+  font-weight: 700;
+}
+
+.chevron {
+  font-size: 11px;
+  color: var(--ink-muted);
+  transition: transform 0.15s ease;
+}
+
+.chapter-accordion.open .chevron {
+  transform: rotate(180deg);
+}
+
+.chapter-body {
+  display: none;
+  padding: 11px;
+  background: var(--panel-bg);
+  border-top: 1px dashed var(--line);
+}
+
+.chapter-accordion.open .chapter-body {
+  display: block;
+}
+
+.chapter-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.empty-box {
+  background: var(--panel-soft);
+  border: 1px dashed var(--dashed);
+  border-radius: 6px;
+  padding: 13px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 560px) {
+  .photo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 820px) {
+  .photo-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.photo-card {
+  background: var(--panel-soft);
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  padding: 6px 6px 8px;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.photo-card:hover { border-color: var(--cy-orange); }
+
+.thumb-wrap {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--panel-bg);
+  border: 1px solid var(--line);
+}
+
+.thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photo-date {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--cy-green);
+  font-weight: 600;
+}
+
+.photo-note {
+  font-size: 12px;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.photo-name-fallback {
+  font-size: 11px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Guestbook & Forms */
+.gb-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--panel-soft);
+  border: 1px dashed var(--dashed);
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 12px;
+}
+
+.gb-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gb-row .input { flex: 1 1 140px; }
+
+.gb-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gb-item {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel-soft);
+  padding: 9px 11px;
+}
+
+.gb-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 12px;
+}
+
+.gb-author {
+  font-weight: 700;
+  color: var(--cy-green);
+}
+
+.gb-rel {
+  display: inline-block;
+  margin-left: 5px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--cy-yellow-soft);
+  color: var(--ink);
+  font-size: 11px;
+}
+
+.gb-date {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.gb-msg {
+  font-size: 13px;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.gb-del {
+  background: none;
+  border: none;
+  color: var(--ink-muted);
+  font-size: 11px;
+  cursor: pointer;
+  padding: 2px 5px;
+}
+
+/* Modal */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 25, 32, 0.65);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+.modal-backdrop.open { display: flex; }
+
+.modal {
+  width: 100%;
+  max-width: 460px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--panel-bg);
+  border-radius: 10px;
+  border: 2px solid var(--skin-border);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-title {
+  font-family: "Galmuri11", "Jua", sans-serif;
+  font-size: 16px;
+  margin: 0;
+  color: var(--cy-green);
+}
+
+.modal-img {
+  width: 100%;
+  max-height: 46vh;
+  object-fit: contain;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: #FFFFFF;
+}
+
+.field-label {
+  font-size: 12px;
+  color: var(--ink-muted);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1.5px solid var(--line);
+  background: var(--panel-bg);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 13.5px;
+}
+
+textarea.input {
+  min-height: 72px;
+  resize: vertical;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: space-between;
+  margin-top: 4px;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: var(--ink);
+  color: var(--panel-bg);
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  display: none;
+  z-index: 200;
+}
+.toast.show { display: block; }
+</style>
+</head>
+<body>
+<div class="cy-stage">
+  <!-- Main Skin -->
+  <div class="cy-skin">
+    <div class="cy-dashed-frame">
+      <header class="cy-topbar">
+        <div class="cy-counter">
+          <span>TODAY <b id="todayCount">1220</b></span>
+          <span>|</span>
+          <span>TOTAL <b id="statsPill">0장 · 0 MB</b></span>
+        </div>
+        <div class="cy-title-wrap">
+          <h1 class="cy-hompy-title">🍄 용비짜랑이네 놀러오신 걸 환영합니다 🧡</h1>
+          <div class="cy-url">http://www.cyworld.com/yongbi_jjarang</div>
+        </div>
+        <div class="cy-top-actions">
+          <button class="btn" id="syncBtn" type="button">새로고침</button>
+        </div>
+      </header>
+
+      <!-- Hero: D-Day Profile + Pixel Miniroom -->
+      <div class="cy-hero-grid" id="sec-hero">
+        <aside class="cy-profile-card">
+          <div class="cy-profile-head">📅 우리 가족 디데이</div>
+          <div class="dday-stack">
+            <div class="dday-box">
+              <div class="dday-label">💍 부부가 된 날</div>
+              <div class="dday-num" id="weddingDday">D+0</div>
+              <div class="dday-date">2025.10.18</div>
+            </div>
+            <div class="dday-box highlight">
+              <div class="dday-label">🍼 짜랑이 만나는 날</div>
+              <div class="dday-num" id="babyDday">D-0</div>
+              <div class="dday-date">2027.01.03 예정</div>
+            </div>
+          </div>
+          <div class="cy-bio">
+            짜랑아 곧 만나~!👶🏻
+          </div>
+        </aside>
+
+        <section class="miniroom-box">
+          <div class="miniroom-head">
+            <span>Mini Room · 수비랑룸 🍄</span>
+            <button type="button" id="bgmBtn" class="btn" style="min-height:26px; padding:2px 8px; font-size:11px;">▶ BGM ♫ 짤랑짤랑 으쓱으쓱</button>
+            <audio id="bgmAudio" autoplay loop preload="auto" src="bgm.mp3"></audio>
+          </div>
+          <div class="miniroom-stage" id="heroIllustBtn" title="크게 보기">
+            <img src="family-illust.png" alt="수비랑룸 픽셀 미니룸">
+          </div>
+          <div class="miniroom-foot">
+            <span>💬 <b>짜랑이 기다리는 중</b></span>
+            <span>탭하면 크게 보기</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- 2. Name Voting -->
+      <section class="inv-card" id="sec-names">
+        <div class="inv-head">
+          <h2 class="inv-title">🏷️ 당신의 짜랑이에 투표하세요</h2>
+          <p class="inv-sub">중복 투표 가능 · 새 이름과 뜻도 직접 추가해요</p>
+        </div>
+        <div id="nameVoteContainer"></div>
+      </section>
+
+      <!-- 3. Photo Album (Quick Jump + Toggles) -->
+      <section class="inv-card" id="sec-album">
+        <div class="inv-head">
+          <h2 class="inv-title">📸 우리 가족 사진첩</h2>
+          <p class="inv-sub">버튼을 누르면 바로 열리고 토글로 접을 수 있어요</p>
+        </div>
+        <div class="album-jump-bar" id="albumJumpBar"></div>
+        <div class="chapter-list" id="timeline"></div>
+      </section>
+
+      <!-- 4. Guestbook -->
+      <section class="inv-card" id="sec-guestbook">
+        <div class="inv-head">
+          <h2 class="inv-title">💌 방명록</h2>
+          <p class="inv-sub">가족·친구들의 따뜻한 한마디를 남겨 주세요</p>
+        </div>
+        <div id="guestbookContainer"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Attached Cyworld Folder Tabs -->
+  <nav class="cy-side-tabs" id="cyTabs" aria-label="미니홈피 탭"></nav>
+</div>
+
+<!-- Photo detail modal -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" role="dialog" aria-modal="true">
+    <img class="modal-img" id="modalImg" alt="">
+    <div id="modalFilename" class="photo-date"></div>
+    <div>
+      <label class="field-label" for="modalDate">촬영 날짜</label>
+      <input class="input" id="modalDate" type="date">
+    </div>
+    <div>
+      <label class="field-label" for="modalNote">추억 메모</label>
+      <textarea class="input" id="modalNote" placeholder="이 날의 기분이나 이야기를 적어 두세요"></textarea>
+    </div>
+    <div class="modal-actions">
+      <a class="btn" id="modalOriginLink" href="#" target="_blank" rel="noopener">원본 크게 보기</a>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="modalCloseBtn" type="button">닫기</button>
+        <button class="btn btn-orange" id="modalSaveBtn" type="button">저장</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const GAS_URL = ""; // 배포한 Google Apps Script 웹앱 URL을 여기(따옴표 안)에 넣으면 이름투표·방명록이 실시간 공유 저장소에 저장돼요.
+const STATIC_NOTICE = "실시간 공유 저장소 연결 전이에요! 연결 완료 후 누구나 남길 수 있어요";
+
+const DEFAULT_NAME_CANDIDATES = [
+  {
+    id: 1,
+    name: "신온유 (Onew)",
+    meaning: "따뜻하고 다정한 '온유함'과, 영어 One+New처럼 세상에 하나뿐인 새롭고 특별한 존재라는 의미",
+    votes: 0,
+    created_at: "2026-12-20"
+  },
+  {
+    id: 2,
+    name: "신유안",
+    meaning: "부드럽고 너그러운 마음('유')에 평안할 '안(安)'을 더해, 마음의 여유를 품고 평안하게 살아가길 바라는 의미",
+    votes: 0,
+    created_at: "2026-12-20"
+  }
+];
+
+let state = {
+  chapters: [],
+  photos: [],
+  guestbook: [],
+  name_candidates: [],
+  total_bytes: 0
+};
+let activeTab = "home"; // home | names | album | guestbook
+let openChapters = new Set();
+let currentPhoto = null;
+
+function isSharedMode() {
+  return Boolean(GAS_URL);
+}
+
+function chapterEmoji(sortOrder) {
+  if (sortOrder === 1) return "📷";
+  if (sortOrder === 2) return "💍";
+  if (sortOrder === 3) return "✈️";
+  if (sortOrder === 4) return "🩺";
+  if (sortOrder === 5) return "🌴";
+  return "🤰";
+}
+
+function formatBytes(bytes) {
+  if (!bytes) return "0 MB";
+  const mb = bytes / (1024 * 1024);
+  if (mb >= 1024) return (mb / 1024).toFixed(2) + " GB";
+  return mb.toFixed(1) + " MB";
+}
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function updateDdays() {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const wedding = new Date(2025, 9, 18); // 2025-10-18
+  const baby = new Date(2027, 0, 3);     // 2027-01-03
+
+  const wedDiff = Math.floor((today - wedding) / 86400000) + 1;
+  document.getElementById("weddingDday").textContent = `D+${wedDiff}`;
+
+  const babyDiff = Math.ceil((baby - today) / 86400000);
+  if (babyDiff > 0) {
+    document.getElementById("babyDday").textContent = `D-${babyDiff}`;
+  } else if (babyDiff === 0) {
+    document.getElementById("babyDday").textContent = "D-DAY 💛";
+  } else {
+    document.getElementById("babyDday").textContent = `D+${Math.abs(babyDiff) + 1}`;
+  }
+}
+
+function renderTabs(nameCount, photoCount, guestCount) {
+  const nav = document.getElementById("cyTabs");
+  nav.innerHTML = "";
+  const isWide = window.innerWidth >= 720;
+  const tabs = [
+    { id: "home", label: "홈" },
+    { id: "names", label: isWide ? `이름투표 (${nameCount})` : "이름\n투표" },
+    { id: "album", label: isWide ? `사진첩 (${photoCount})` : "사진첩" },
+    { id: "guestbook", label: isWide ? `방명록 (${guestCount})` : "방명록" },
+  ];
+  tabs.forEach(t => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cy-tab" + (activeTab === t.id ? " active" : "");
+    btn.style.whiteSpace = "pre-line";
+    btn.textContent = t.label;
+    btn.onclick = () => {
+      activeTab = t.id;
+      applyTabVisibility();
+      renderTabs(nameCount, photoCount, guestCount);
+    };
+    nav.appendChild(btn);
+  });
+}
+
+function applyTabVisibility() {
+  document.getElementById("sec-hero").style.display = activeTab === "home" ? "" : "none";
+  document.getElementById("sec-names").style.display = (activeTab === "home" || activeTab === "names") ? "" : "none";
+  document.getElementById("sec-album").style.display = (activeTab === "home" || activeTab === "album") ? "" : "none";
+  document.getElementById("sec-guestbook").style.display = (activeTab === "home" || activeTab === "guestbook") ? "" : "none";
+}
+
+function render() {
+  updateDdays();
+  const photos = state.photos || [];
+  const chapters = state.chapters || [];
+  const nameCands = state.name_candidates || [];
+  const guestEntries = state.guestbook || [];
+
+  document.getElementById("statsPill").textContent = `${photos.length}장 · ${formatBytes(state.total_bytes || 0)}`;
+
+  renderTabs(nameCands.length, photos.length, guestEntries.length);
+  applyTabVisibility();
+  renderNameVoting(document.getElementById("nameVoteContainer"), nameCands);
+  renderAlbum(chapters, photos);
+  renderGuestbook(document.getElementById("guestbookContainer"), guestEntries);
+}
+
+function renderAlbum(chapters, photos) {
+  const jumpBar = document.getElementById("albumJumpBar");
+  jumpBar.innerHTML = "";
+
+  const allOpen = chapters.length > 0 && chapters.every(c => openChapters.has(c.id));
+  const toggleAllBtn = document.createElement("button");
+  toggleAllBtn.type = "button";
+  toggleAllBtn.className = "album-jump-btn" + (allOpen ? " active" : "");
+  toggleAllBtn.textContent = allOpen ? "모두 접기" : "모두 펼치기";
+  toggleAllBtn.onclick = () => {
+    if (allOpen) openChapters.clear();
+    else chapters.forEach(c => openChapters.add(c.id));
+    renderAlbum(chapters, photos);
+  };
+  jumpBar.appendChild(toggleAllBtn);
+
+  chapters.forEach(ch => {
+    const count = photos.filter(p => p.chapter_id === ch.id).length;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "album-jump-btn" + (openChapters.has(ch.id) ? " active" : "");
+    btn.textContent = `${chapterEmoji(ch.sort_order)} ${ch.title} (${count})`;
+    btn.onclick = () => {
+      openChapters.add(ch.id);
+      renderAlbum(chapters, photos);
+      const target = document.getElementById(`ch-${ch.id}`);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+    jumpBar.appendChild(btn);
+  });
+
+  const timeline = document.getElementById("timeline");
+  timeline.innerHTML = "";
+
+  chapters.forEach(ch => {
+    const chPhotos = photos.filter(p => p.chapter_id === ch.id);
+    const isOpen = openChapters.has(ch.id);
+
+    const acc = document.createElement("div");
+    acc.className = "chapter-accordion" + (isOpen ? " open" : "");
+    acc.id = `ch-${ch.id}`;
+
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.className = "chapter-toggle";
+    toggle.onclick = () => {
+      if (openChapters.has(ch.id)) openChapters.delete(ch.id);
+      else openChapters.add(ch.id);
+      renderAlbum(chapters, photos);
+    };
+
+    toggle.innerHTML = `
+      <div class="chapter-title-wrap">
+        <div class="chapter-badge">${chapterEmoji(ch.sort_order)}</div>
+        <div>
+          <h3 class="chapter-name">${escapeHtml(ch.title)}</h3>
+          <p class="chapter-desc">${escapeHtml(ch.subtitle || "")}</p>
+        </div>
+      </div>
+      <div class="chapter-right">
+        <span class="count-pill">${chPhotos.length}장</span>
+        <span class="chevron">▼</span>
+      </div>
+    `;
+
+    const body = document.createElement("div");
+    body.className = "chapter-body";
+
+    if (chPhotos.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-box";
+      empty.textContent = "이 챕터의 사진은 아직 준비 중이에요 🧡";
+      body.appendChild(empty);
+    } else {
+      const grid = document.createElement("div");
+      grid.className = "photo-grid";
+      chPhotos.forEach(p => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "photo-card";
+        card.onclick = () => openModal(p);
+        card.innerHTML = `
+          <div class="thumb-wrap">
+            <img src="${escapeHtml(p.thumb_url)}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async">
+          </div>
+          <div class="photo-date">${escapeHtml(p.taken_date || "")}</div>
+          ${p.note
+            ? `<div class="photo-note">${escapeHtml(p.note)}</div>`
+            : `<div class="photo-name-fallback">${escapeHtml(p.name)}</div>`}
+        `;
+        grid.appendChild(card);
+      });
+      body.appendChild(grid);
+    }
+
+    acc.appendChild(toggle);
+    acc.appendChild(body);
+    timeline.appendChild(acc);
+  });
+}
+
+function renderNameVoting(container, candidates) {
+  container.innerHTML = "";
+
+  if (!isSharedMode()) {
+    const notice = document.createElement("div");
+    notice.className = "empty-box";
+    notice.style.marginBottom = "12px";
+    notice.textContent = STATIC_NOTICE;
+    container.appendChild(notice);
+  }
+
+  const grid = document.createElement("div");
+  grid.className = "vote-grid";
+
+  candidates.forEach(cand => {
+    const votedKey = `jjarang_vote_${cand.id}`;
+    const isVoted = sessionStorage.getItem(votedKey) === "1";
+
+    const card = document.createElement("div");
+    card.className = "vote-card" + (isVoted ? " voted" : "");
+
+    const info = document.createElement("div");
+    info.className = "vote-info";
+    const nameEl = document.createElement("div");
+    nameEl.className = "vote-name";
+    nameEl.textContent = cand.name || "";
+    info.appendChild(nameEl);
+    if (cand.meaning) {
+      const meaningEl = document.createElement("div");
+      meaningEl.className = "vote-meaning";
+      meaningEl.textContent = cand.meaning;
+      info.appendChild(meaningEl);
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "vote-actions";
+
+    const voteBtn = document.createElement("button");
+    voteBtn.type = "button";
+    voteBtn.className = "vote-btn";
+    voteBtn.textContent = `♥ ${cand.votes || 0}`;
+    voteBtn.onclick = async () => {
+      if (!isSharedMode()) {
+        showToast(STATIC_NOTICE);
+        return;
+      }
+      const delta = isVoted ? -1 : 1;
+      voteBtn.disabled = true;
+      try {
+        const data = await gasPost({ action: "vote", id: cand.id, delta });
+        if (data && data.ok) {
+          if (isVoted) sessionStorage.removeItem(votedKey);
+          else sessionStorage.setItem(votedKey, "1");
+          render();
+          showToast(isVoted ? "투표를 취소했어요" : `${cand.name}에 투표했어요!`);
+        } else {
+          showToast("투표를 저장하지 못했어요");
+        }
+      } catch (err) {
+        showToast("투표를 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+      } finally {
+        voteBtn.disabled = false;
+      }
+    };
+
+    actions.appendChild(voteBtn);
+
+    if (isSharedMode()) {
+      const delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "gb-del";
+      delBtn.textContent = "삭제";
+      delBtn.onclick = async () => {
+        try {
+          const data = await gasPost({ action: "deleteName", id: cand.id });
+          if (data && data.ok) {
+            sessionStorage.removeItem(votedKey);
+            render();
+            showToast("후보를 삭제했어요");
+          } else {
+            showToast("삭제할 수 없어요");
+          }
+        } catch (err) {
+          showToast("삭제할 수 없어요");
+        }
+      };
+      actions.appendChild(delBtn);
+    }
+
+    card.appendChild(info);
+    card.appendChild(actions);
+    grid.appendChild(card);
+  });
+
+  container.appendChild(grid);
+
+  const form = document.createElement("form");
+  form.className = "gb-form";
+  form.style.marginBottom = "0";
+  const row = document.createElement("div");
+  row.className = "gb-row";
+
+  const nameInput = document.createElement("input");
+  nameInput.className = "input";
+  nameInput.type = "text";
+  nameInput.placeholder = "추천 이름 (예: 신○○)";
+  nameInput.maxLength = 20;
+  nameInput.required = true;
+
+  const meaningInput = document.createElement("input");
+  meaningInput.className = "input";
+  meaningInput.type = "text";
+  meaningInput.placeholder = "이름의 뜻 / 담긴 의미";
+  meaningInput.maxLength = 120;
+
+  const addBtn = document.createElement("button");
+  addBtn.type = "submit";
+  addBtn.className = "btn btn-orange";
+  addBtn.textContent = "후보 추가";
+
+  row.appendChild(nameInput);
+  row.appendChild(meaningInput);
+  row.appendChild(addBtn);
+  form.appendChild(row);
+
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const name = nameInput.value.trim();
+    const meaning = meaningInput.value.trim();
+    if (!name) return;
+    if (!isSharedMode()) {
+      showToast(STATIC_NOTICE);
+      return;
+    }
+    addBtn.disabled = true;
+    addBtn.textContent = "추가 중...";
+    try {
+      const data = await gasPost({ action: "addName", name, meaning });
+      if (data && data.ok) {
+        render();
+        showToast(`${name} 후보를 추가했어요!`);
+      } else if (data && data.error === "duplicate") {
+        showToast("이미 올라와 있는 이름이에요!");
+      } else {
+        showToast("추가에 실패했어요");
+      }
+    } catch (err) {
+      showToast("추가에 실패했어요. 잠시 뒤 다시 시도해 주세요.");
+    } finally {
+      addBtn.disabled = false;
+      addBtn.textContent = "후보 추가";
+    }
+  };
+
+  container.appendChild(form);
+}
+
+function renderGuestbook(container, entries) {
+  container.innerHTML = "";
+
+  if (!isSharedMode()) {
+    const notice = document.createElement("div");
+    notice.className = "empty-box";
+    notice.style.marginBottom = "12px";
+    notice.textContent = STATIC_NOTICE;
+    container.appendChild(notice);
+  }
+
+  const form = document.createElement("form");
+  form.className = "gb-form";
+  const row = document.createElement("div");
+  row.className = "gb-row";
+
+  const authorInput = document.createElement("input");
+  authorInput.className = "input";
+  authorInput.type = "text";
+  authorInput.placeholder = "이름";
+  authorInput.maxLength = 30;
+  authorInput.required = true;
+
+  row.appendChild(authorInput);
+
+  const msgInput = document.createElement("textarea");
+  msgInput.className = "input";
+  msgInput.placeholder = "짜랑이와 용비네에게 따뜻한 한마디를 남겨 주세요!";
+  msgInput.maxLength = 300;
+  msgInput.required = true;
+
+  const submitRow = document.createElement("div");
+  submitRow.style.cssText = "display:flex; justify-content:flex-end;";
+  const submitBtn = document.createElement("button");
+  submitBtn.type = "submit";
+  submitBtn.className = "btn btn-orange";
+  submitBtn.textContent = "방명록 남기기";
+  submitRow.appendChild(submitBtn);
+
+  form.appendChild(row);
+  form.appendChild(msgInput);
+  form.appendChild(submitRow);
+
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    const author = authorInput.value.trim();
+    const message = msgInput.value.trim();
+    if (!author || !message) return;
+    if (!isSharedMode()) {
+      showToast(STATIC_NOTICE);
+      return;
+    }
+    submitBtn.disabled = true;
+    submitBtn.textContent = "남기는 중...";
+    try {
+      const data = await gasPost({ action: "guestbook", author, message });
+      if (data && data.ok) {
+        render();
+        showToast("방명록을 남겼어요!");
+      } else {
+        showToast("저장에 실패했어요");
+      }
+    } catch (err) {
+      showToast("저장에 실패했어요. 잠시 뒤 다시 시도해 주세요.");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "방명록 남기기";
+    }
+  };
+  container.appendChild(form);
+
+  const list = document.createElement("div");
+  list.className = "gb-list";
+  if (!entries.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty-box";
+    empty.textContent = "아직 등록된 방명록이 없어요. 첫 번째 인사를 남겨 보세요!";
+    list.appendChild(empty);
+  } else {
+    entries.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "gb-item";
+
+      const itemHead = document.createElement("div");
+      itemHead.className = "gb-item-head";
+
+      const whoWrap = document.createElement("div");
+      const authorEl = document.createElement("span");
+      authorEl.className = "gb-author";
+      authorEl.textContent = item.author || "";
+      whoWrap.appendChild(authorEl);
+      if (item.relation) {
+        const relEl = document.createElement("span");
+        relEl.className = "gb-rel";
+        relEl.textContent = item.relation;
+        whoWrap.appendChild(relEl);
+      }
+
+      const rightWrap = document.createElement("div");
+      rightWrap.style.cssText = "display:flex; align-items:center; gap:6px;";
+      const dateEl = document.createElement("span");
+      dateEl.className = "gb-date";
+      dateEl.textContent = item.created_at || "";
+      rightWrap.appendChild(dateEl);
+
+      if (isSharedMode()) {
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "gb-del";
+        delBtn.textContent = "삭제";
+        delBtn.onclick = async () => {
+          try {
+            const data = await gasPost({ action: "deleteGuestbook", id: item.id });
+            if (data && data.ok) {
+              render();
+              showToast("방명록을 삭제했어요");
+            } else {
+              showToast("삭제할 수 없어요");
+            }
+          } catch (err) {
+            showToast("삭제할 수 없어요");
+          }
+        };
+        rightWrap.appendChild(delBtn);
+      }
+
+      itemHead.appendChild(whoWrap);
+      itemHead.appendChild(rightWrap);
+
+      const msgEl = document.createElement("div");
+      msgEl.className = "gb-msg";
+      msgEl.textContent = item.message || "";
+
+      card.appendChild(itemHead);
+      card.appendChild(msgEl);
+      list.appendChild(card);
+    });
+  }
+  container.appendChild(list);
+}
+
+function openModal(photo) {
+  currentPhoto = photo;
+  document.getElementById("modalImg").src = photo.thumb_url || "";
+  document.getElementById("modalFilename").textContent = `${photo.name} · ${formatBytes(photo.size_bytes)}`;
+  document.getElementById("modalDate").value = photo.taken_date || "";
+  document.getElementById("modalNote").value = photo.note || "";
+  const originLink = document.getElementById("modalOriginLink");
+  if (photo.thumb_url) {
+    originLink.href = photo.thumb_url;
+    originLink.style.display = "inline-flex";
+  } else {
+    originLink.style.display = "none";
+  }
+  document.getElementById("modalSaveBtn").style.display = "inline-flex";
+  document.getElementById("modalBackdrop").classList.add("open");
+}
+
+function openMiniroomModal() {
+  currentPhoto = null;
+  document.getElementById("modalImg").src = "family-illust.png";
+  document.getElementById("modalFilename").textContent = "짜랑이 기다리는 중 · 수용 ♥ 은비 & 짜랑이 미니룸";
+  document.getElementById("modalDate").value = "2026-12-20";
+  document.getElementById("modalNote").value = "주황버섯 거실에서 짜랑이를 기다리는 우리 가족";
+  document.getElementById("modalOriginLink").style.display = "none";
+  document.getElementById("modalSaveBtn").style.display = "none";
+  document.getElementById("modalBackdrop").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("modalBackdrop").classList.remove("open");
+  currentPhoto = null;
+}
+
+async function gasLoad() {
+  const res = await fetch(`${GAS_URL}?action=load`, { method: "GET" });
+  const data = await res.json();
+  if (data && data.ok) {
+    state.name_candidates = data.names || [];
+    state.guestbook = data.guestbook || [];
+    return true;
+  }
+  return false;
+}
+
+async function gasPost(payload) {
+  const res = await fetch(GAS_URL, {
+    method: "POST",
+    // text/plain으로 보내 CORS preflight를 피해요 (Google Apps Script가 바로 읽을 수 있게)
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  if (data && data.names) state.name_candidates = data.names;
+  if (data && data.guestbook) state.guestbook = data.guestbook;
+  return data;
+}
+
+async function init() {
+  try {
+    const res = await fetch("photos.json", { cache: "no-cache" });
+    if (res.ok) {
+      const data = await res.json();
+      state.chapters = data.chapters || [];
+      state.photos = data.photos || [];
+      state.total_bytes = state.photos.reduce((sum, p) => sum + (p.size_bytes || 0), 0);
+    }
+  } catch (e) {
+    console.warn("photos.json load failed", e);
+  }
+
+  state.name_candidates = DEFAULT_NAME_CANDIDATES.map(c => ({ ...c }));
+  state.guestbook = [];
+
+  if (isSharedMode()) {
+    try {
+      const ok = await gasLoad();
+      if (!ok) showToast("공유 저장소를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+    } catch (e) {
+      showToast("공유 저장소를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+    }
+  } else {
+    const syncBtn = document.getElementById("syncBtn");
+    if (syncBtn) syncBtn.style.display = "none";
+  }
+
+  render();
+}
+
+document.getElementById("syncBtn").onclick = async () => {
+  if (!isSharedMode()) return;
+  const btn = document.getElementById("syncBtn");
+  btn.disabled = true;
+  btn.textContent = "불러오는 중...";
+  try {
+    const ok = await gasLoad();
+    if (ok) {
+      render();
+      showToast("방명록과 투표를 새로 불러왔어요");
+    } else {
+      showToast("불러오지 못했어요");
+    }
+  } catch (e) {
+    showToast("불러오지 못했어요");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "새로고침";
+  }
+};
+
+document.getElementById("heroIllustBtn").onclick = openMiniroomModal;
+const bgmBtn = document.getElementById("bgmBtn");
+const bgmAudio = document.getElementById("bgmAudio");
+
+function updateBgmUi() {
+  bgmBtn.textContent = bgmAudio.paused
+    ? "▶ BGM ♫ 짤랑짤랑 으쓱으쓱"
+    : "⏸ BGM ♫ 짤랑짤랑 으쓱으쓱";
+}
+
+function tryAutoPlayBgm() {
+  bgmAudio.play().then(() => {
+    updateBgmUi();
+  }).catch(() => {
+    const unlock = () => {
+      bgmAudio.play().then(updateBgmUi).catch(() => {});
+    };
+    document.addEventListener("pointerdown", unlock, { once: true });
+  });
+}
+
+bgmBtn.onclick = (e) => {
+  e.stopPropagation();
+  if (bgmAudio.paused) {
+    bgmAudio.play().then(updateBgmUi).catch(() => {
+      showToast("노래를 재생할 수 없어요");
+    });
+  } else {
+    bgmAudio.pause();
+    updateBgmUi();
+  }
+};
+
+tryAutoPlayBgm();
+document.getElementById("modalCloseBtn").onclick = closeModal;
+document.getElementById("modalBackdrop").onclick = (e) => {
+  if (e.target.id === "modalBackdrop") closeModal();
+};
+
+document.getElementById("modalSaveBtn").onclick = () => {
+  if (!currentPhoto) return;
+  currentPhoto.note = document.getElementById("modalNote").value;
+  currentPhoto.taken_date = document.getElementById("modalDate").value;
+  closeModal();
+  render();
+  showToast("메모는 이 화면에서만 임시로 반영돼요");
+};
+
+document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState === "visible" && isSharedMode()) {
+    try {
+      if (await gasLoad()) render();
+    } catch (e) {}
+  }
+});
+
+init();
+</script>
+</body>
+</html>
