@@ -699,6 +699,35 @@ body {
   font-weight: 700;
   letter-spacing: 0.02em;
   pointer-events: none;
+  max-width: calc(100% - 12px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.thumb-wrap .yt-play {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.thumb-wrap .yt-play span {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-left: 3px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
 
@@ -885,6 +914,24 @@ body {
   background: #FFFFFF;
 }
 
+.modal-video-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.modal-video-wrap[hidden] { display: none; }
+.modal-video-wrap iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
 .modal-nav {
   position: absolute;
   top: 50%;
@@ -1062,6 +1109,7 @@ textarea.input {
     <div class="modal-photo-stage" id="modalPhotoStage">
       <button class="modal-nav prev" id="modalPrevBtn" type="button" aria-label="이전 사진">‹</button>
       <img class="modal-img" id="modalImg" alt="">
+      <div class="modal-video-wrap" id="modalVideoWrap" hidden></div>
       <button class="modal-nav next" id="modalNextBtn" type="button" aria-label="다음 사진">›</button>
     </div>
     <div class="modal-counter" id="modalCounter">1 / 1</div>
@@ -1090,6 +1138,48 @@ textarea.input {
 const GAS_URL = "https://script.google.com/macros/s/AKfycbzkzuAVAftdbkLH5M5XP1hqF9wZuoF2oW5CULVg8al-TUA1nH8gUR2WL-aGVMGrFQpfQw/exec"; // 배포한 Google Apps Script 웹앱 URL을 여기(따옴표 안)에 넣으면 이름투표·방명록이 실시간 공유 저장소에 저장돼요.
 const STATIC_NOTICE = "실시간 공유 저장소 연결 전이에요! 연결 완료 후 누구나 남길 수 있어요";
 const CACHE_KEY = "yongbirang_cache_v1";
+
+// ── 유튜브 본식 영상 (02_결혼식 그리드 맨 앞에 고정) ──────────────────────
+const WEDDING_CHAPTER_ID = "1TcO2toT-ePMnzCKoajjTQMtp-sTvUVJz"; // 02_결혼식
+const PINNED_YOUTUBE_PHOTOS = [
+  {
+    id: "yt_tbZRAp93ru4",
+    chapter_id: WEDDING_CHAPTER_ID,
+    chapter_name: "02_결혼식",
+    youtube_id: "tbZRAp93ru4",
+    mime_type: "video/youtube",
+    badge: "▶ 본식 영상",
+    thumb_url: "https://i.ytimg.com/vi/tbZRAp93ru4/maxresdefault.jpg",
+    large_url: "https://i.ytimg.com/vi/tbZRAp93ru4/maxresdefault.jpg",
+    fallback_thumb_url: "https://i.ytimg.com/vi/tbZRAp93ru4/hqdefault.jpg",
+    web_view_link: "https://youtu.be/tbZRAp93ru4",
+    taken_date: "2025-10-18",
+    note: "드디어 본식 영상 풀버전 등판 🎬 팝콘 들고 정주행 각",
+    pinned: true
+  },
+  {
+    id: "yt_TszG6FqRyAg",
+    chapter_id: WEDDING_CHAPTER_ID,
+    chapter_name: "02_결혼식",
+    youtube_id: "TszG6FqRyAg",
+    mime_type: "video/youtube",
+    badge: "▶ 비디오 메세지",
+    thumb_url: "https://i.ytimg.com/vi/TszG6FqRyAg/maxresdefault.jpg",
+    large_url: "https://i.ytimg.com/vi/TszG6FqRyAg/maxresdefault.jpg",
+    fallback_thumb_url: "https://i.ytimg.com/vi/TszG6FqRyAg/hqdefault.jpg",
+    web_view_link: "https://youtu.be/TszG6FqRyAg",
+    taken_date: "2025-10-18",
+    note: "하객들 진심 다 담긴 비디오 메세지 😭 휴지 1박스 대기 각",
+    pinned: true
+  }
+];
+
+function getAllPhotos() {
+  const base = Array.isArray(state.photos) ? state.photos : [];
+  const have = new Set(base.map(p => p.id));
+  const missing = PINNED_YOUTUBE_PHOTOS.filter(p => !have.has(p.id));
+  return missing.length ? [...missing, ...base] : base;
+}
 
 // ── 사진별 위트 코멘트 (사진 ID → 한 줄 코멘트 · 新 사진은 챕터별 폴백) ─────────────
 const PHOTO_COMMENTS = {
@@ -1452,7 +1542,7 @@ function applyTabVisibility() {
 
 function render() {
   updateDdays();
-  const photos = state.photos || [];
+  const photos = getAllPhotos();
   const chapters = state.chapters || [];
   const nameCands = state.name_candidates || [];
   const guestEntries = state.guestbook || [];
@@ -1548,12 +1638,22 @@ function renderAlbum(chapters, photos) {
         card.className = "photo-card";
         card.onclick = () => openModal(p);
         const isVideo = (p.mime_type || "").indexOf("video/") === 0;
+        const ytId = p.youtube_id || "";
+        const badge = isVideo ? (p.badge || "▶ 영상") : "";
         card.innerHTML = `
           <div class="thumb-wrap">
-            <img src="${escapeHtml(p.thumb_url || p.large_url || "")}" alt="가족 앨범 사진" loading="lazy" decoding="async">
-            ${isVideo ? `<span class="video-badge">▶ 영상</span>` : ""}
+            <img src="${escapeHtml(p.thumb_url || p.large_url || "")}" alt="${ytId ? "유튜브 영상 썸네일" : "가족 앨범 사진"}" loading="lazy" decoding="async">
+            ${ytId ? `<span class="yt-play" aria-hidden="true"><span>▶</span></span>` : ""}
+            ${badge ? `<span class="video-badge">${escapeHtml(badge)}</span>` : ""}
           </div>
         `;
+        if (ytId) {
+          const imgEl = card.querySelector("img");
+          imgEl.onerror = () => {
+            imgEl.onerror = null;
+            imgEl.src = p.fallback_thumb_url || `https://i.ytimg.com/vi/${encodeURIComponent(ytId)}/hqdefault.jpg`;
+          };
+        }
         grid.appendChild(card);
       });
       body.appendChild(grid);
@@ -1943,7 +2043,7 @@ function renderGuestbook(container, entries) {
 }
 
 function openModal(photo) {
-  const chapterPhotos = (state.photos || []).filter(p => p.chapter_id === photo.chapter_id);
+  const chapterPhotos = getAllPhotos().filter(p => p.chapter_id === photo.chapter_id);
   if (chapterPhotos.length) {
     modalPhotos = chapterPhotos;
     modalIndex = chapterPhotos.findIndex(p => p.id === photo.id);
@@ -1956,15 +2056,58 @@ function openModal(photo) {
   document.getElementById("modalBackdrop").classList.add("open");
 }
 
+function clearModalVideo() {
+  const wrap = document.getElementById("modalVideoWrap");
+  if (!wrap) return;
+  // iframe을 바로 about:blank로 보내고 제거해 소리를 즉시 끊어요.
+  wrap.querySelectorAll("iframe").forEach((f) => {
+    try { f.src = "about:blank"; } catch (e) {}
+    if (f.parentNode) f.parentNode.removeChild(f);
+  });
+  wrap.innerHTML = "";
+  wrap.hidden = true;
+}
+
+function showModalVideo(src, title) {
+  const wrap = document.getElementById("modalVideoWrap");
+  if (!wrap) return;
+  wrap.innerHTML = "";
+  const frame = document.createElement("iframe");
+  frame.src = src;
+  frame.title = title || "가족 앨범 영상";
+  frame.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+  frame.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+  frame.setAttribute("allowfullscreen", "");
+  frame.setAttribute("frameborder", "0");
+  wrap.appendChild(frame);
+  wrap.hidden = false;
+}
+
 function renderModalPhoto() {
   const photo = modalPhotos[modalIndex];
   if (!photo) return;
   currentPhoto = photo;
   const isVideo = (photo.mime_type || "").indexOf("video/") === 0;
+  const ytId = photo.youtube_id || "";
   const img = document.getElementById("modalImg");
-  img.src = photo.large_url || photo.thumb_url || "";
   const comment = getPhotoComment(photo);
-  img.alt = comment || "가족 앨범 사진";
+  // 다음/이전으로 넘어갈 때 이전 영상 iframe은 먼저 완전히 제거해 소리를 끊어요.
+  clearModalVideo();
+  if (ytId) {
+    img.style.display = "none";
+    img.removeAttribute("src");
+    img.alt = comment || "유튜브 영상";
+    showModalVideo(`https://www.youtube.com/embed/${encodeURIComponent(ytId)}?rel=0&playsinline=1`, comment || "본식 영상");
+  } else if (isVideo) {
+    img.style.display = "none";
+    img.removeAttribute("src");
+    img.alt = comment || "가족 앨범 영상";
+    showModalVideo(`https://drive.google.com/file/d/${encodeURIComponent(photo.id)}/preview`, comment || "가족 앨범 영상");
+  } else {
+    img.style.display = "";
+    img.src = photo.large_url || photo.thumb_url || "";
+    img.alt = comment || "가족 앨범 사진";
+  }
   document.getElementById("modalComment").textContent = `💬 "${comment}"`;
   document.getElementById("modalDate").value = photo.taken_date || "";
   document.getElementById("modalNote").value = photo.note || comment;
@@ -1972,7 +2115,7 @@ function renderModalPhoto() {
   const link = photo.web_view_link || photo.thumb_url;
   if (link) {
     originLink.href = link;
-    originLink.textContent = isVideo ? "영상 보기" : (photo.web_view_link ? "드라이브에서 보기" : "원본 크게 보기");
+    originLink.textContent = ytId ? "유튜브에서 보기" : (isVideo ? "드라이브에서 보기" : (photo.web_view_link ? "드라이브에서 보기" : "원본 크게 보기"));
     originLink.style.display = "inline-flex";
   } else {
     originLink.style.display = "none";
@@ -1999,7 +2142,10 @@ function openMiniroomModal() {
   currentPhoto = null;
   modalPhotos = [];
   modalIndex = -1;
-  document.getElementById("modalImg").src = "family-illust.png";
+  clearModalVideo();
+  const mrImg = document.getElementById("modalImg");
+  mrImg.style.display = "";
+  mrImg.src = "family-illust.png";
   const mrComment = "주황버섯 거실에서 짜랑이를 기다리는 우리 가족";
   document.getElementById("modalComment").textContent = `💬 "${mrComment}"`;
   document.getElementById("modalDate").value = "2026-12-20";
@@ -2015,6 +2161,7 @@ function openMiniroomModal() {
 }
 
 function closeModal() {
+  clearModalVideo();
   document.getElementById("modalBackdrop").classList.remove("open");
   currentPhoto = null;
   modalPhotos = [];

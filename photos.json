@@ -52,6 +52,38 @@
   ],
   "photos": [
     {
+      "id": "yt_tbZRAp93ru4",
+      "chapter_id": "1TcO2toT-ePMnzCKoajjTQMtp-sTvUVJz",
+      "chapter_name": "02_결혼식",
+      "youtube_id": "tbZRAp93ru4",
+      "mime_type": "video/youtube",
+      "badge": "▶ 본식 영상",
+      "thumb_url": "https://i.ytimg.com/vi/tbZRAp93ru4/maxresdefault.jpg",
+      "large_url": "https://i.ytimg.com/vi/tbZRAp93ru4/maxresdefault.jpg",
+      "fallback_thumb_url": "https://i.ytimg.com/vi/tbZRAp93ru4/hqdefault.jpg",
+      "web_view_link": "https://youtu.be/tbZRAp93ru4",
+      "taken_date": "2025-10-18",
+      "note": "드디어 본식 영상 풀버전 등판 🎬 팝콘 들고 정주행 각",
+      "size_bytes": 0,
+      "pinned": true
+    },
+    {
+      "id": "yt_TszG6FqRyAg",
+      "chapter_id": "1TcO2toT-ePMnzCKoajjTQMtp-sTvUVJz",
+      "chapter_name": "02_결혼식",
+      "youtube_id": "TszG6FqRyAg",
+      "mime_type": "video/youtube",
+      "badge": "▶ 비디오 메세지",
+      "thumb_url": "https://i.ytimg.com/vi/TszG6FqRyAg/maxresdefault.jpg",
+      "large_url": "https://i.ytimg.com/vi/TszG6FqRyAg/maxresdefault.jpg",
+      "fallback_thumb_url": "https://i.ytimg.com/vi/TszG6FqRyAg/hqdefault.jpg",
+      "web_view_link": "https://youtu.be/TszG6FqRyAg",
+      "taken_date": "2025-10-18",
+      "note": "하객들 진심 다 담긴 비디오 메세지 😭 휴지 1박스 대기 각",
+      "size_bytes": 0,
+      "pinned": true
+    },
+    {
       "id": "10-AsOyzu4ouMk3Q3Y6gtHkYapGTPjkz-",
       "chapter_id": "1TcO2toT-ePMnzCKoajjTQMtp-sTvUVJz",
       "name": "1000017724.jpg",
