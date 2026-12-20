@@ -683,6 +683,7 @@ body {
 .photo-card:hover { border-color: var(--cy-orange); }
 
 .thumb-wrap {
+  position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
   border-radius: 4px;
@@ -696,6 +697,20 @@ body {
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.thumb-wrap .video-badge {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  pointer-events: none;
 }
 
 .photo-date {
@@ -1223,9 +1238,11 @@ function renderAlbum(chapters, photos) {
         card.type = "button";
         card.className = "photo-card";
         card.onclick = () => openModal(p);
+        const isVideo = (p.mime_type || "").indexOf("video/") === 0;
         card.innerHTML = `
           <div class="thumb-wrap">
             <img src="${escapeHtml(p.thumb_url)}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async">
+            ${isVideo ? `<span class="video-badge">▶ 영상</span>` : ""}
           </div>
           <div class="photo-date">${escapeHtml(p.taken_date || "")}</div>
           ${p.note
@@ -1543,13 +1560,16 @@ function renderGuestbook(container, entries) {
 
 function openModal(photo) {
   currentPhoto = photo;
+  const isVideo = (photo.mime_type || "").indexOf("video/") === 0;
   document.getElementById("modalImg").src = photo.thumb_url || "";
-  document.getElementById("modalFilename").textContent = `${photo.name} · ${formatBytes(photo.size_bytes)}`;
+  document.getElementById("modalFilename").textContent = `${isVideo ? "🎬 " : ""}${photo.name} · ${formatBytes(photo.size_bytes)}`;
   document.getElementById("modalDate").value = photo.taken_date || "";
   document.getElementById("modalNote").value = photo.note || "";
   const originLink = document.getElementById("modalOriginLink");
-  if (photo.thumb_url) {
-    originLink.href = photo.thumb_url;
+  const link = photo.web_view_link || photo.thumb_url;
+  if (link) {
+    originLink.href = link;
+    originLink.textContent = isVideo ? "영상 보기" : (photo.web_view_link ? "드라이브에서 보기" : "원본 크게 보기");
     originLink.style.display = "inline-flex";
   } else {
     originLink.style.display = "none";
@@ -1575,11 +1595,17 @@ function closeModal() {
 }
 
 async function gasLoad() {
-  const res = await fetch(`${GAS_URL}?action=load`, { method: "GET" });
+  const res = await fetch(`${GAS_URL}?action=load`, { method: "GET", cache: "no-store" });
   const data = await res.json();
   if (data && data.ok) {
     state.name_candidates = data.names || [];
     state.guestbook = data.guestbook || [];
+    // 드라이브 「우리 가족 앨범」에서 실시간으로 읽어 온 챕터·사진(영상 포함)으로 갱신
+    if (Array.isArray(data.chapters) && data.chapters.length > 0) {
+      state.chapters = data.chapters;
+      state.photos = Array.isArray(data.photos) ? data.photos : [];
+      state.total_bytes = state.photos.reduce((sum, p) => sum + (p.size_bytes || 0), 0);
+    }
     return true;
   }
   return false;
@@ -1638,7 +1664,7 @@ document.getElementById("syncBtn").onclick = async () => {
     const ok = await gasLoad();
     if (ok) {
       render();
-      showToast("방명록과 투표를 새로 불러왔어요");
+      showToast("사진·방명록·투표를 새로 불러왔어요");
     } else {
       showToast("불러오지 못했어요");
     }
