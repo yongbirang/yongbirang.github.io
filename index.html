@@ -3,16 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>우리 가족 타임라인 앨범</title>
+<title>yongbirang</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Jua&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/quiple/galmuri/dist/galmuri.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-<meta name="description" content="🍄 용비짜랑이네 놀러오신 걸 환영합니다 🧡 우리 가족 타임라인 사진첩 · 짜랑이 이름 투표 · 방명록">
-<meta property="og:title" content="🍄 용비짜랑이네 놀러오신 걸 환영합니다 🧡">
-<meta property="og:description" content="수비랑룸 · 우리 가족 타임라인 사진첩 · 짜랑이 이름 투표 · 방명록">
-<meta property="og:image" content="family-illust.png">
+<meta name="description" content="yongbirang · 🍄 용비짜랑이네 놀러오신 걸 환영합니다 🧡 우리 가족 타임라인 사진첩 · 짜랑이 이름 투표 · 방명록">
+<meta property="og:title" content="yongbirang">
+<meta property="og:description" content="🍄 용비짜랑이네 놀러오신 걸 환영합니다 🧡 · 수비랑룸 · 우리 가족 타임라인 사진첩 · 짜랑이 이름 투표 · 방명록">
+<meta property="og:url" content="https://yongbirang.github.io/">
+<meta property="og:site_name" content="yongbirang">
+<meta property="og:image" content="https://yongbirang.github.io/family-illust.png">
 <meta property="og:type" content="website">
 <style>
 /*
@@ -649,20 +651,8 @@ body {
 
 .photo-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
-@media (min-width: 560px) {
-  .photo-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (min-width: 820px) {
-  .photo-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
 }
 
 .photo-card {
@@ -816,6 +806,26 @@ body {
   padding: 2px 5px;
 }
 
+.gb-del-confirm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.gb-del-confirm .input {
+  flex: 1 1 120px;
+  min-height: 34px;
+  padding: 5px 8px;
+  font-size: 12.5px;
+}
+
+.gb-del-confirm .btn {
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: 11.5px;
+}
+
 /* Modal */
 .modal-backdrop {
   position: fixed;
@@ -850,13 +860,57 @@ body {
   color: var(--cy-green);
 }
 
-.modal-img {
-  width: 100%;
-  max-height: 46vh;
-  object-fit: contain;
+.modal-photo-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFFFFF;
   border-radius: 6px;
   border: 1px solid var(--line);
+  min-height: 180px;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.modal-img {
+  width: 100%;
+  max-height: 52vh;
+  object-fit: contain;
+  display: block;
   background: #FFFFFF;
+}
+
+.modal-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1.5px solid var(--skin-border);
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--ink);
+  font-size: 24px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0 0 3px;
+  z-index: 2;
+}
+
+.modal-nav:active { transform: translateY(-50%) scale(0.96); }
+.modal-nav:disabled { opacity: 0.32; cursor: default; }
+.modal-nav.prev { left: 8px; }
+.modal-nav.next { right: 8px; }
+
+.modal-counter {
+  text-align: center;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  color: var(--ink-muted);
 }
 
 .field-label {
@@ -920,7 +974,7 @@ textarea.input {
         </div>
         <div class="cy-title-wrap">
           <h1 class="cy-hompy-title">🍄 용비짜랑이네 놀러오신 걸 환영합니다 🧡</h1>
-          <div class="cy-url">http://www.cyworld.com/yongbi_jjarang</div>
+          <div class="cy-url">https://yongbirang.github.io</div>
         </div>
         <div class="cy-top-actions">
           <button class="btn" id="syncBtn" type="button">새로고침</button>
@@ -1001,7 +1055,12 @@ textarea.input {
 <!-- Photo detail modal -->
 <div class="modal-backdrop" id="modalBackdrop">
   <div class="modal" role="dialog" aria-modal="true">
-    <img class="modal-img" id="modalImg" alt="">
+    <div class="modal-photo-stage" id="modalPhotoStage">
+      <button class="modal-nav prev" id="modalPrevBtn" type="button" aria-label="이전 사진">‹</button>
+      <img class="modal-img" id="modalImg" alt="">
+      <button class="modal-nav next" id="modalNextBtn" type="button" aria-label="다음 사진">›</button>
+    </div>
+    <div class="modal-counter" id="modalCounter">1 / 1</div>
     <div id="modalFilename" class="photo-date"></div>
     <div>
       <label class="field-label" for="modalDate">촬영 날짜</label>
@@ -1026,6 +1085,7 @@ textarea.input {
 <script>
 const GAS_URL = "https://script.google.com/macros/s/AKfycbzkzuAVAftdbkLH5M5XP1hqF9wZuoF2oW5CULVg8al-TUA1nH8gUR2WL-aGVMGrFQpfQw/exec"; // 배포한 Google Apps Script 웹앱 URL을 여기(따옴표 안)에 넣으면 이름투표·방명록이 실시간 공유 저장소에 저장돼요.
 const STATIC_NOTICE = "실시간 공유 저장소 연결 전이에요! 연결 완료 후 누구나 남길 수 있어요";
+const CACHE_KEY = "yongbirang_cache_v1";
 
 const DEFAULT_NAME_CANDIDATES = [
   {
@@ -1054,6 +1114,8 @@ let state = {
 let activeTab = "home"; // home | names | album | guestbook
 let openChapters = new Set();
 let currentPhoto = null;
+let modalPhotos = [];
+let modalIndex = -1;
 
 function isSharedMode() {
   return Boolean(GAS_URL);
@@ -1241,7 +1303,7 @@ function renderAlbum(chapters, photos) {
         const isVideo = (p.mime_type || "").indexOf("video/") === 0;
         card.innerHTML = `
           <div class="thumb-wrap">
-            <img src="${escapeHtml(p.thumb_url)}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async">
+            <img src="${escapeHtml(p.thumb_url || p.large_url || "")}" alt="${escapeHtml(p.name)}" loading="lazy" decoding="async">
             ${isVideo ? `<span class="video-badge">▶ 영상</span>` : ""}
           </div>
           <div class="photo-date">${escapeHtml(p.taken_date || "")}</div>
@@ -1440,7 +1502,16 @@ function renderGuestbook(container, entries) {
   authorInput.maxLength = 30;
   authorInput.required = true;
 
+  const passwordInput = document.createElement("input");
+  passwordInput.className = "input";
+  passwordInput.type = "password";
+  passwordInput.placeholder = "비밀번호";
+  passwordInput.maxLength = 100;
+  passwordInput.required = true;
+  passwordInput.autocomplete = "new-password";
+
   row.appendChild(authorInput);
+  row.appendChild(passwordInput);
 
   const msgInput = document.createElement("textarea");
   msgInput.className = "input";
@@ -1464,7 +1535,13 @@ function renderGuestbook(container, entries) {
     e.preventDefault();
     const author = authorInput.value.trim();
     const message = msgInput.value.trim();
+    const password = passwordInput.value.trim();
     if (!author || !message) return;
+    if (!password) {
+      showToast("비밀번호를 입력해 주세요");
+      passwordInput.focus();
+      return;
+    }
     if (!isSharedMode()) {
       showToast(STATIC_NOTICE);
       return;
@@ -1472,12 +1549,12 @@ function renderGuestbook(container, entries) {
     submitBtn.disabled = true;
     submitBtn.textContent = "남기는 중...";
     try {
-      const data = await gasPost({ action: "guestbook", author, message });
+      const data = await gasPost({ action: "guestbook", author, message, password });
       if (data && data.ok) {
         render();
         showToast("방명록을 남겼어요!");
       } else {
-        showToast("저장에 실패했어요");
+        showToast((data && data.message) || "저장에 실패했어요");
       }
     } catch (err) {
       showToast("저장에 실패했어요. 잠시 뒤 다시 시도해 주세요.");
@@ -1522,24 +1599,87 @@ function renderGuestbook(container, entries) {
       dateEl.textContent = item.created_at || "";
       rightWrap.appendChild(dateEl);
 
+      let delConfirm = null;
+
       if (isSharedMode()) {
+        delConfirm = document.createElement("div");
+        delConfirm.className = "gb-del-confirm";
+        delConfirm.style.display = "none";
+
+        const delPasswordInput = document.createElement("input");
+        delPasswordInput.className = "input";
+        delPasswordInput.type = "password";
+        delPasswordInput.placeholder = item.has_password === false ? "비밀번호 (기존 글)" : "비밀번호";
+        delPasswordInput.maxLength = 100;
+        delPasswordInput.autocomplete = "off";
+
+        const delConfirmBtn = document.createElement("button");
+        delConfirmBtn.type = "button";
+        delConfirmBtn.className = "btn btn-orange";
+        delConfirmBtn.textContent = "확인";
+
+        const delCancelBtn = document.createElement("button");
+        delCancelBtn.type = "button";
+        delCancelBtn.className = "btn";
+        delCancelBtn.textContent = "취소";
+
+        const submitDelete = async () => {
+          const password = delPasswordInput.value.trim();
+          if (item.has_password !== false && !password) {
+            showToast("비밀번호를 입력해 주세요");
+            delPasswordInput.focus();
+            return;
+          }
+          delConfirmBtn.disabled = true;
+          delConfirmBtn.textContent = "확인 중...";
+          try {
+            const data = await gasPost({ action: "deleteGuestbook", id: item.id, password });
+            if (data && data.ok) {
+              render();
+              showToast("방명록을 삭제했어요");
+            } else if (data && data.error === "wrong_password") {
+              showToast("비밀번호가 맞지 않아요");
+              delConfirmBtn.disabled = false;
+              delConfirmBtn.textContent = "확인";
+              delPasswordInput.focus();
+              delPasswordInput.select();
+            } else {
+              showToast((data && data.message) || "삭제할 수 없어요");
+              delConfirmBtn.disabled = false;
+              delConfirmBtn.textContent = "확인";
+            }
+          } catch (err) {
+            showToast("삭제할 수 없어요");
+            delConfirmBtn.disabled = false;
+            delConfirmBtn.textContent = "확인";
+          }
+        };
+
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.className = "gb-del";
         delBtn.textContent = "삭제";
-        delBtn.onclick = async () => {
-          try {
-            const data = await gasPost({ action: "deleteGuestbook", id: item.id });
-            if (data && data.ok) {
-              render();
-              showToast("방명록을 삭제했어요");
-            } else {
-              showToast("삭제할 수 없어요");
-            }
-          } catch (err) {
-            showToast("삭제할 수 없어요");
-          }
+        delBtn.onclick = () => {
+          const show = delConfirm.style.display === "none";
+          delConfirm.style.display = show ? "flex" : "none";
+          if (show) delPasswordInput.focus();
         };
+
+        delConfirmBtn.onclick = submitDelete;
+        delCancelBtn.onclick = () => {
+          delConfirm.style.display = "none";
+          delPasswordInput.value = "";
+        };
+        delPasswordInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            submitDelete();
+          }
+        });
+
+        delConfirm.appendChild(delPasswordInput);
+        delConfirm.appendChild(delConfirmBtn);
+        delConfirm.appendChild(delCancelBtn);
         rightWrap.appendChild(delBtn);
       }
 
@@ -1552,6 +1692,7 @@ function renderGuestbook(container, entries) {
 
       card.appendChild(itemHead);
       card.appendChild(msgEl);
+      if (delConfirm) card.appendChild(delConfirm);
       list.appendChild(card);
     });
   }
@@ -1559,9 +1700,27 @@ function renderGuestbook(container, entries) {
 }
 
 function openModal(photo) {
+  const chapterPhotos = (state.photos || []).filter(p => p.chapter_id === photo.chapter_id);
+  if (chapterPhotos.length) {
+    modalPhotos = chapterPhotos;
+    modalIndex = chapterPhotos.findIndex(p => p.id === photo.id);
+    if (modalIndex < 0) { modalPhotos = [photo]; modalIndex = 0; }
+  } else {
+    modalPhotos = [photo];
+    modalIndex = 0;
+  }
+  renderModalPhoto();
+  document.getElementById("modalBackdrop").classList.add("open");
+}
+
+function renderModalPhoto() {
+  const photo = modalPhotos[modalIndex];
+  if (!photo) return;
   currentPhoto = photo;
   const isVideo = (photo.mime_type || "").indexOf("video/") === 0;
-  document.getElementById("modalImg").src = photo.thumb_url || "";
+  const img = document.getElementById("modalImg");
+  img.src = photo.large_url || photo.thumb_url || "";
+  img.alt = photo.name || "";
   document.getElementById("modalFilename").textContent = `${isVideo ? "🎬 " : ""}${photo.name} · ${formatBytes(photo.size_bytes)}`;
   document.getElementById("modalDate").value = photo.taken_date || "";
   document.getElementById("modalNote").value = photo.note || "";
@@ -1575,37 +1734,82 @@ function openModal(photo) {
     originLink.style.display = "none";
   }
   document.getElementById("modalSaveBtn").style.display = "inline-flex";
-  document.getElementById("modalBackdrop").classList.add("open");
+  document.getElementById("modalCounter").textContent = `${modalIndex + 1} / ${modalPhotos.length}`;
+  const prevBtn = document.getElementById("modalPrevBtn");
+  const nextBtn = document.getElementById("modalNextBtn");
+  prevBtn.disabled = modalIndex <= 0;
+  nextBtn.disabled = modalIndex >= modalPhotos.length - 1;
+  prevBtn.style.visibility = modalPhotos.length > 1 ? "visible" : "hidden";
+  nextBtn.style.visibility = modalPhotos.length > 1 ? "visible" : "hidden";
+}
+
+function modalStep(delta) {
+  if (!modalPhotos.length) return;
+  const nextIndex = modalIndex + delta;
+  if (nextIndex < 0 || nextIndex >= modalPhotos.length) return;
+  modalIndex = nextIndex;
+  renderModalPhoto();
 }
 
 function openMiniroomModal() {
   currentPhoto = null;
+  modalPhotos = [];
+  modalIndex = -1;
   document.getElementById("modalImg").src = "family-illust.png";
   document.getElementById("modalFilename").textContent = "짜랑이 기다리는 중 · 수용 ♥ 은비 & 짜랑이 미니룸";
   document.getElementById("modalDate").value = "2026-12-20";
   document.getElementById("modalNote").value = "주황버섯 거실에서 짜랑이를 기다리는 우리 가족";
   document.getElementById("modalOriginLink").style.display = "none";
   document.getElementById("modalSaveBtn").style.display = "none";
+  document.getElementById("modalCounter").textContent = "";
+  document.getElementById("modalPrevBtn").style.visibility = "hidden";
+  document.getElementById("modalNextBtn").style.visibility = "hidden";
+  document.getElementById("modalPrevBtn").disabled = true;
+  document.getElementById("modalNextBtn").disabled = true;
   document.getElementById("modalBackdrop").classList.add("open");
 }
 
 function closeModal() {
   document.getElementById("modalBackdrop").classList.remove("open");
   currentPhoto = null;
+  modalPhotos = [];
+  modalIndex = -1;
 }
 
-async function gasLoad() {
-  const res = await fetch(`${GAS_URL}?action=load`, { method: "GET", cache: "no-store" });
+function applyServerPayload(data) {
+  if (!data || !data.ok) return;
+  state.name_candidates = data.names || state.name_candidates || [];
+  state.guestbook = data.guestbook || [];
+  // 드라이브 「우리 가족 앨범」에서 실시간으로 읽어 온 챕터·사진(영상 포함)으로 갱신
+  if (Array.isArray(data.chapters) && data.chapters.length > 0) {
+    state.chapters = data.chapters;
+    state.photos = Array.isArray(data.photos) ? data.photos : [];
+    state.total_bytes = state.photos.reduce((sum, p) => sum + (p.size_bytes || 0), 0);
+  }
+}
+
+function loadCachedState() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    if (!data || !data.ok) return false;
+    applyServerPayload(data);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function gasLoad(force) {
+  const url = `${GAS_URL}?action=load` + (force ? "&force=1" : "");
+  const res = await fetch(url, { method: "GET", cache: "no-store" });
   const data = await res.json();
   if (data && data.ok) {
-    state.name_candidates = data.names || [];
-    state.guestbook = data.guestbook || [];
-    // 드라이브 「우리 가족 앨범」에서 실시간으로 읽어 온 챕터·사진(영상 포함)으로 갱신
-    if (Array.isArray(data.chapters) && data.chapters.length > 0) {
-      state.chapters = data.chapters;
-      state.photos = Array.isArray(data.photos) ? data.photos : [];
-      state.total_bytes = state.photos.reduce((sum, p) => sum + (p.size_bytes || 0), 0);
-    }
+    applyServerPayload(data);
+    try {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+    } catch (e) {}
     return true;
   }
   return false;
@@ -1625,34 +1829,42 @@ async function gasPost(payload) {
 }
 
 async function init() {
-  try {
-    const res = await fetch("photos.json", { cache: "no-cache" });
-    if (res.ok) {
-      const data = await res.json();
-      state.chapters = data.chapters || [];
-      state.photos = data.photos || [];
-      state.total_bytes = state.photos.reduce((sum, p) => sum + (p.size_bytes || 0), 0);
+  // 1) localStorage 캐시(또는 기본값)로 즉시 첫 화면을 그려요. (GAS 응답을 기다리지 않음)
+  const hadCache = loadCachedState();
+  if (!hadCache) {
+    state.name_candidates = DEFAULT_NAME_CANDIDATES.map(c => ({ ...c }));
+    state.guestbook = [];
+  }
+  render();
+
+  // 2) 캐시가 없을 때만 정적 photos.json으로 빠르게 채워요.
+  if (!hadCache) {
+    try {
+      const res = await fetch("photos.json", { cache: "no-cache" });
+      if (res.ok) {
+        const data = await res.json();
+        state.chapters = data.chapters || [];
+        state.photos = data.photos || [];
+        state.total_bytes = state.photos.reduce((sum, p) => sum + (p.size_bytes || 0), 0);
+        render();
+      }
+    } catch (e) {
+      console.warn("photos.json load failed", e);
     }
-  } catch (e) {
-    console.warn("photos.json load failed", e);
   }
 
-  state.name_candidates = DEFAULT_NAME_CANDIDATES.map(c => ({ ...c }));
-  state.guestbook = [];
-
+  // 3) 최신 데이터는 백그라운드에서 조용히 불러와 갱신해요.
   if (isSharedMode()) {
     try {
-      const ok = await gasLoad();
-      if (!ok) showToast("공유 저장소를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+      const ok = await gasLoad(false);
+      if (ok) render();
     } catch (e) {
-      showToast("공유 저장소를 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+      console.warn("GAS background refresh failed", e);
     }
   } else {
     const syncBtn = document.getElementById("syncBtn");
     if (syncBtn) syncBtn.style.display = "none";
   }
-
-  render();
 }
 
 document.getElementById("syncBtn").onclick = async () => {
@@ -1661,7 +1873,7 @@ document.getElementById("syncBtn").onclick = async () => {
   btn.disabled = true;
   btn.textContent = "불러오는 중...";
   try {
-    const ok = await gasLoad();
+    const ok = await gasLoad(true);
     if (ok) {
       render();
       showToast("사진·방명록·투표를 새로 불러왔어요");
@@ -1714,6 +1926,44 @@ document.getElementById("modalCloseBtn").onclick = closeModal;
 document.getElementById("modalBackdrop").onclick = (e) => {
   if (e.target.id === "modalBackdrop") closeModal();
 };
+document.getElementById("modalPrevBtn").onclick = () => modalStep(-1);
+document.getElementById("modalNextBtn").onclick = () => modalStep(1);
+
+let modalTouchStartX = 0;
+let modalTouchStartY = 0;
+const modalStage = document.getElementById("modalPhotoStage");
+modalStage.addEventListener("touchstart", (e) => {
+  if (!modalPhotos.length || !e.touches || !e.touches.length) return;
+  modalTouchStartX = e.touches[0].clientX;
+  modalTouchStartY = e.touches[0].clientY;
+}, { passive: true });
+modalStage.addEventListener("touchend", (e) => {
+  if (!modalPhotos.length || !e.changedTouches || !e.changedTouches.length) return;
+  const dx = e.changedTouches[0].clientX - modalTouchStartX;
+  const dy = e.changedTouches[0].clientY - modalTouchStartY;
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+    if (dx < 0) modalStep(1);
+    else modalStep(-1);
+  }
+}, { passive: true });
+
+document.addEventListener("keydown", (e) => {
+  const backdrop = document.getElementById("modalBackdrop");
+  if (!backdrop.classList.contains("open")) return;
+  if (e.key === "Escape") {
+    closeModal();
+    return;
+  }
+  const tag = (e.target && e.target.tagName) ? e.target.tagName : "";
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if (e.key === "ArrowLeft") {
+    e.preventDefault();
+    modalStep(-1);
+  } else if (e.key === "ArrowRight") {
+    e.preventDefault();
+    modalStep(1);
+  }
+});
 
 document.getElementById("modalSaveBtn").onclick = () => {
   if (!currentPhoto) return;
@@ -1727,7 +1977,7 @@ document.getElementById("modalSaveBtn").onclick = () => {
 document.addEventListener("visibilitychange", async () => {
   if (document.visibilityState === "visible" && isSharedMode()) {
     try {
-      if (await gasLoad()) render();
+      if (await gasLoad(false)) render();
     } catch (e) {}
   }
 });
