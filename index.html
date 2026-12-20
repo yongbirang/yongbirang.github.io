@@ -1013,7 +1013,7 @@ textarea.input {
           </div>
           <div class="miniroom-foot">
             <span>💬 <b>짜랑이 기다리는 중</b></span>
-            <span>탭하면 크게 보기</span>
+            <span>콕 누르면 크게 보여요!</span>
           </div>
         </section>
       </div>
@@ -1022,7 +1022,7 @@ textarea.input {
       <section class="inv-card" id="sec-names">
         <div class="inv-head">
           <h2 class="inv-title">🏷️ 당신의 짜랑이에 투표하세요</h2>
-          <p class="inv-sub">중복 투표 가능 · 새 이름과 뜻도 직접 추가해요</p>
+          <p class="inv-sub">여러 개 골라도 돼요! 예쁜 이름이랑 뜻도 직접 달아주세요 ✨</p>
         </div>
         <div id="nameVoteContainer"></div>
       </section>
@@ -1031,7 +1031,7 @@ textarea.input {
       <section class="inv-card" id="sec-album">
         <div class="inv-head">
           <h2 class="inv-title">📸 우리 가족 사진첩</h2>
-          <p class="inv-sub">버튼을 누르면 바로 열리고 토글로 접을 수 있어요</p>
+          <p class="inv-sub">폴더를 콕 누르면 추억이 쏙 열려요 🧡</p>
         </div>
         <div class="album-jump-bar" id="albumJumpBar"></div>
         <div class="chapter-list" id="timeline"></div>
@@ -1041,7 +1041,7 @@ textarea.input {
       <section class="inv-card" id="sec-guestbook">
         <div class="inv-head">
           <h2 class="inv-title">💌 방명록</h2>
-          <p class="inv-sub">가족·친구들의 따뜻한 한마디를 남겨 주세요</p>
+          <p class="inv-sub">우리 용비짜랑이네에게 다정한 한마디 남겨 주세요 🐾</p>
         </div>
         <div id="guestbookContainer"></div>
       </section>
@@ -1068,7 +1068,7 @@ textarea.input {
     </div>
     <div>
       <label class="field-label" for="modalNote">추억 메모</label>
-      <textarea class="input" id="modalNote" placeholder="이 날의 기분이나 이야기를 적어 두세요"></textarea>
+      <textarea class="input" id="modalNote" placeholder="요 날의 예쁜 기분이나 이야기를 끄적여 보세요 ✏️"></textarea>
     </div>
     <div class="modal-actions">
       <a class="btn" id="modalOriginLink" href="#" target="_blank" rel="noopener">원본 크게 보기</a>
@@ -1290,7 +1290,7 @@ function renderAlbum(chapters, photos) {
     if (chPhotos.length === 0) {
       const empty = document.createElement("div");
       empty.className = "empty-box";
-      empty.textContent = "이 챕터의 사진은 아직 준비 중이에요 🧡";
+      empty.textContent = "요기 사진은 아직 꼬물꼬물 준비 중이에요 🧡";
       body.appendChild(empty);
     } else {
       const grid = document.createElement("div");
@@ -1376,12 +1376,12 @@ function renderNameVoting(container, candidates) {
           if (isVoted) sessionStorage.removeItem(votedKey);
           else sessionStorage.setItem(votedKey, "1");
           render();
-          showToast(isVoted ? "투표를 취소했어요" : `${cand.name}에 투표했어요!`);
+          showToast(isVoted ? "투표를 쏙 거두었어요!" : `${cand.name}에 소중한 한 표 꾹! 🧡`);
         } else {
-          showToast("투표를 저장하지 못했어요");
+          showToast("앗, 투표 저장이 잠깐 삐끗했어요!");
         }
       } catch (err) {
-        showToast("투표를 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
+        showToast("앗, 잠깐 연결이 느려요. 조금 뒤에 다시 눌러주세요!");
       } finally {
         voteBtn.disabled = false;
       }
@@ -1400,12 +1400,12 @@ function renderNameVoting(container, candidates) {
           if (data && data.ok) {
             sessionStorage.removeItem(votedKey);
             render();
-            showToast("후보를 삭제했어요");
+            showToast("후보를 쏙 지웠어요!");
           } else {
-            showToast("삭제할 수 없어요");
+            showToast("앗, 지금은 지울 수 없어요!");
           }
         } catch (err) {
-          showToast("삭제할 수 없어요");
+          showToast("앗, 잠깐 연결이 안 돼요!");
         }
       };
       actions.appendChild(delBtn);
@@ -1427,14 +1427,14 @@ function renderNameVoting(container, candidates) {
   const nameInput = document.createElement("input");
   nameInput.className = "input";
   nameInput.type = "text";
-  nameInput.placeholder = "추천 이름 (예: 신○○)";
+  nameInput.placeholder = "예쁜 이름 추천 (예: 신○○)";
   nameInput.maxLength = 20;
   nameInput.required = true;
 
   const meaningInput = document.createElement("input");
   meaningInput.className = "input";
   meaningInput.type = "text";
-  meaningInput.placeholder = "이름의 뜻 / 담긴 의미";
+  meaningInput.placeholder = "어떤 예쁜 뜻이 담겼나요?";
   meaningInput.maxLength = 120;
 
   const addBtn = document.createElement("button");
@@ -1462,14 +1462,14 @@ function renderNameVoting(container, candidates) {
       const data = await gasPost({ action: "addName", name, meaning });
       if (data && data.ok) {
         render();
-        showToast(`${name} 후보를 추가했어요!`);
+        showToast(`${name} 후보가 짜잔~ 올라갔어요! 🎉`);
       } else if (data && data.error === "duplicate") {
-        showToast("이미 올라와 있는 이름이에요!");
+        showToast("어라, 이미 올라와 있는 이름이에요!");
       } else {
-        showToast("추가에 실패했어요");
+        showToast("앗, 이름 추가가 잠깐 삐끗했어요!");
       }
     } catch (err) {
-      showToast("추가에 실패했어요. 잠시 뒤 다시 시도해 주세요.");
+      showToast("앗, 잠깐 연결이 느려요. 조금 뒤에 다시 해주세요!");
     } finally {
       addBtn.disabled = false;
       addBtn.textContent = "후보 추가";
@@ -1515,7 +1515,7 @@ function renderGuestbook(container, entries) {
 
   const msgInput = document.createElement("textarea");
   msgInput.className = "input";
-  msgInput.placeholder = "짜랑이와 용비네에게 따뜻한 한마디를 남겨 주세요!";
+  msgInput.placeholder = "짜랑이와 용비네에게 다정한 한마디를 남겨 주세요! 💌";
   msgInput.maxLength = 300;
   msgInput.required = true;
 
@@ -1538,7 +1538,7 @@ function renderGuestbook(container, entries) {
     const password = passwordInput.value.trim();
     if (!author || !message) return;
     if (!password) {
-      showToast("비밀번호를 입력해 주세요");
+      showToast("지울 때 쓸 비밀번호도 쏙 적어 주세요! 🔑");
       passwordInput.focus();
       return;
     }
@@ -1552,12 +1552,12 @@ function renderGuestbook(container, entries) {
       const data = await gasPost({ action: "guestbook", author, message, password });
       if (data && data.ok) {
         render();
-        showToast("방명록을 남겼어요!");
+        showToast("다정한 방명록이 쏙 올라갔어요! 💌");
       } else {
-        showToast((data && data.message) || "저장에 실패했어요");
+        showToast((data && data.message) || "앗, 저장이 잠깐 삐끗했어요!");
       }
     } catch (err) {
-      showToast("저장에 실패했어요. 잠시 뒤 다시 시도해 주세요.");
+      showToast("앗, 잠깐 연결이 느려요. 조금 뒤에 다시 남겨주세요!");
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = "방명록 남기기";
@@ -1570,7 +1570,7 @@ function renderGuestbook(container, entries) {
   if (!entries.length) {
     const empty = document.createElement("div");
     empty.className = "empty-box";
-    empty.textContent = "아직 등록된 방명록이 없어요. 첫 번째 인사를 남겨 보세요!";
+    empty.textContent = "아직 방명록이 비어 있어요! 첫 번째 축하 인사 남겨 주실래요? 💌";
     list.appendChild(empty);
   } else {
     entries.forEach(item => {
@@ -1626,7 +1626,7 @@ function renderGuestbook(container, entries) {
         const submitDelete = async () => {
           const password = delPasswordInput.value.trim();
           if (item.has_password !== false && !password) {
-            showToast("비밀번호를 입력해 주세요");
+            showToast("비밀번호를 쏙 적어 주세요! 🔑");
             delPasswordInput.focus();
             return;
           }
@@ -1636,20 +1636,20 @@ function renderGuestbook(container, entries) {
             const data = await gasPost({ action: "deleteGuestbook", id: item.id, password });
             if (data && data.ok) {
               render();
-              showToast("방명록을 삭제했어요");
+              showToast("방명록을 쏙 지웠어요!");
             } else if (data && data.error === "wrong_password") {
-              showToast("비밀번호가 맞지 않아요");
+              showToast("앗, 비밀번호가 달라요! 다시 확인해 주세요 🔑");
               delConfirmBtn.disabled = false;
               delConfirmBtn.textContent = "확인";
               delPasswordInput.focus();
               delPasswordInput.select();
             } else {
-              showToast((data && data.message) || "삭제할 수 없어요");
+              showToast((data && data.message) || "앗, 지울 수 없어요!");
               delConfirmBtn.disabled = false;
               delConfirmBtn.textContent = "확인";
             }
           } catch (err) {
-            showToast("삭제할 수 없어요");
+            showToast("앗, 잠깐 연결이 안 돼요!");
             delConfirmBtn.disabled = false;
             delConfirmBtn.textContent = "확인";
           }
@@ -1876,7 +1876,7 @@ document.getElementById("syncBtn").onclick = async () => {
     const ok = await gasLoad(true);
     if (ok) {
       render();
-      showToast("사진·방명록·투표를 새로 불러왔어요");
+      showToast("새 사진이랑 방명록 뿅~ 불러왔어요! ✨");
     } else {
       showToast("불러오지 못했어요");
     }
