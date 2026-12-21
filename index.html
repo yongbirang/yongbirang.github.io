@@ -1732,28 +1732,6 @@ function renderNameVoting(container, candidates) {
 
     actions.appendChild(voteBtn);
 
-    if (isSharedMode()) {
-      const delBtn = document.createElement("button");
-      delBtn.type = "button";
-      delBtn.className = "gb-del";
-      delBtn.textContent = "삭제";
-      delBtn.onclick = async () => {
-        try {
-          const data = await gasPost({ action: "deleteName", id: cand.id });
-          if (data && data.ok) {
-            sessionStorage.removeItem(votedKey);
-            render();
-            showToast("후보를 쏙 지웠어요!");
-          } else {
-            showToast("앗, 지금은 지울 수 없어요!");
-          }
-        } catch (err) {
-          showToast("앗, 잠깐 연결이 안 돼요!");
-        }
-      };
-      actions.appendChild(delBtn);
-    }
-
     card.appendChild(info);
     card.appendChild(actions);
     grid.appendChild(card);
